@@ -15,12 +15,12 @@ namespace QudTweaker
         private const string ConvertBlueprint = "JoppaFarmerConvert";
 
         [HarmonyPostfix]
-        private static void Postfix(Brain __instance, GameObject Object, ref int __result)
+        private static void Postfix(Brain __instance, GameObject __0, ref int __result)
         {
             try
             {
                 if (__result < 0
-                    && IsProtectedPair(__instance?.ParentObject, Object)
+                    && IsProtectedPair(__instance?.ParentObject, __0)
                     && QudTweakerFeatureGate.CanRun(QudTweakerOptions.JoppaConvertPeaceEnabled))
                 {
                     __result = 0;
