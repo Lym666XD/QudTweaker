@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<populations>
+  <population Name="GeneralMerchantWares" Load="Merge">
+    <group Name="Items" Load="Merge">
+      <group Name="QudTweakerMerchantBonus" Style="pickeach">
+        <group Name="QudTweakerHighTierGoods" Style="pickone" Number="2">
+          <table Name="Junk 5" Weight="40" />
+          <table Name="Junk 6" Weight="30" />
+          <table Name="Junk 7" Weight="20" />
+          <table Name="Junk 8" Weight="10" />
+        </group>
+        <table Name="Books" Number="6-8" />
+        <object Blueprint="StandaloneMarkovBook" Number="6-8" />
+      </group>
+    </group>
+  </population>
+
+  <population Name="BookBinderInventory" Load="Merge">
+    <group Name="Items" Load="Merge">
+      <group Name="QudTweakerBookbinderBonus" Style="pickeach">
+        <table Name="Books" Number="3-4" />
+        <object Blueprint="StandaloneMarkovBook" Number="3-4" />
+      </group>
+    </group>
+  </population>
+
+  <population Name="ScribeInventory_Legendary" Load="Merge">
+    <group Name="Items" Load="Merge">
+      <group Name="QudTweakerLegendaryScribeBonus" Style="pickeach">
+        <table Name="Books" Number="3-4" Hint="SetBonusModChance:100" />
+        <object Blueprint="StandaloneMarkovBook" Number="3-4" Hint="SetBonusModChance:100" />
+      </group>
+    </group>
+  </population>
+</populations>

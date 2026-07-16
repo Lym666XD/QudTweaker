@@ -1,0 +1,452 @@
+<?xml version="1.0" encoding="utf-8"?>
+<options>
+  <option ID="QudTweaker_Enabled"
+          DisplayText="Enable QudTweaker gameplay changes"
+          Category="Mod: QudTweaker"
+          Type="Checkbox"
+          Default="No"
+          Restart="true">
+    <helptext>
+      Master gate for gameplay changes. Restart after changing it because starting-character and merchant XML directories are selected during mod loading. Built-in debug binds are controlled separately.
+    </helptext>
+  </option>
+
+  <option ID="QudTweaker_StartingStatsEnabled"
+          DisplayText="Starting point budgets and native resources x2"
+          Category="Mod: QudTweaker"
+          Type="Checkbox"
+          Default="No"
+          Restart="true"
+          Requires="QudTweaker_Enabled==Yes">
+    <helptext>
+      New characters only. Mutated Human gets 88 StatPoints and 24 MutationPoints; True Kin gets 100 StatPoints and 4 CyberneticsLicensePoints. Existing characters are not changed.
+    </helptext>
+  </option>
+
+  <option ID="QudTweaker_XPEnabled"
+          DisplayText="Enable experience tweaks"
+          Category="Mod: QudTweaker"
+          Type="Checkbox"
+          Default="No"
+          Requires="QudTweaker_Enabled==Yes" />
+
+  <option ID="QudTweaker_XPMultiplier"
+          DisplayText="Experience multiplier"
+          Category="Mod: QudTweaker"
+          Type="Combo"
+          Values="0.25,0.5,1,1.5,2,3,5,10"
+          Default="2"
+          Requires="QudTweaker_Enabled==Yes,QudTweaker_XPEnabled==Yes" />
+
+  <option ID="QudTweaker_MinimumKillXP"
+          DisplayText="Minimum XP for an otherwise zero-XP kill"
+          Category="Mod: QudTweaker"
+          Type="Combo"
+          Values="0,1"
+          Default="1"
+          Requires="QudTweaker_Enabled==Yes,QudTweaker_XPEnabled==Yes">
+    <helptext>Use 0 to retain the original level-difference result; use 1 to guarantee at least 1 XP for eligible player kills.</helptext>
+  </option>
+
+  <option ID="QudTweaker_CarryEnabled"
+          DisplayText="Enable carry-capacity multiplier"
+          Category="Mod: QudTweaker"
+          Type="Checkbox"
+          Default="No"
+          Requires="QudTweaker_Enabled==Yes" />
+
+  <option ID="QudTweaker_CarryMultiplier"
+          DisplayText="Carry-capacity multiplier"
+          Category="Mod: QudTweaker"
+          Type="Combo"
+          Values="1,2,3,5,10,100"
+          Default="5"
+          Requires="QudTweaker_Enabled==Yes,QudTweaker_CarryEnabled==Yes" />
+
+  <option ID="QudTweaker_ItemModsEnabled"
+          DisplayText="Enable expanded item modifications"
+          Category="Mod: QudTweaker"
+          Type="Checkbox"
+          Default="No"
+          Requires="QudTweaker_Enabled==Yes" />
+
+  <option ID="QudTweaker_MaxItemMods"
+          DisplayText="Maximum item modifications"
+          Category="Mod: QudTweaker"
+          Type="Combo"
+          Values="3,4,5,6,8,10"
+          Default="5"
+          Requires="QudTweaker_Enabled==Yes,QudTweaker_ItemModsEnabled==Yes" />
+
+  <option ID="QudTweaker_RelicModsEnabled"
+          DisplayText="Allow legal base-item modifications on relics"
+          Category="Mod: QudTweaker"
+          Type="Checkbox"
+          Default="Yes"
+          Requires="QudTweaker_Enabled==Yes,QudTweaker_ItemModsEnabled==Yes">
+    <helptext>Relics use the selected maximum minus 1 slot at Tier 4-6 and minus 2 slots at Tier 7+, with a minimum of 1. Installed modifications remain vanilla save data.</helptext>
+  </option>
+
+  <option ID="QudTweaker_MerchantEnabled"
+          DisplayText="Enable merchant stock expansion"
+          Category="Mod: QudTweaker"
+          Type="Checkbox"
+          Default="No"
+          Restart="true"
+          Requires="QudTweaker_Enabled==Yes">
+    <helptext>
+      Adds an XML-merged package of high-tier goods and books to general Tier merchants and expands Bookbinder and Legendary Scribe stock. Restart after changing this option.
+    </helptext>
+  </option>
+
+  <option ID="QudTweaker_MerchantStockProfile"
+          DisplayText="Merchant expansion stock profile"
+          Category="Mod: QudTweaker"
+          Type="Combo"
+          Values="1x,2x,3x,5x,10x"
+          Default="3x"
+          Restart="true"
+          Requires="QudTweaker_Enabled==Yes,QudTweaker_MerchantEnabled==Yes">
+    <helptext>
+      Selects exactly one conditional XML profile. The multiplier applies only to QudTweaker's added high-tier goods and books, not the merchant's original food, ammunition, or low-tier stock.
+    </helptext>
+  </option>
+
+  <option ID="QudTweaker_MerchantRarePoolBonus"
+          DisplayText="Merchant rare-pool bonus"
+          Category="Mod: QudTweaker"
+          Type="Combo"
+          Values="Off,25%,50%,1,2,3,5,10"
+          Default="Off"
+          Restart="true"
+          Requires="QudTweaker_Enabled==Yes">
+    <helptext>
+      Adds independent draws from each standard Tier merchant's matching original rare Junk pool. 25% and 50% add one probabilistic draw; 1, 2, and 3 add guaranteed draws; 5 and 10 are intentionally unbalanced. This works independently of merchant stock expansion and Tier offset, and does not modify specialist merchant tables. Restart after changing it.
+    </helptext>
+  </option>
+
+  <option ID="QudTweaker_MerchantTierOffset"
+          DisplayText="Merchant Tier table offset"
+          Category="Mod: QudTweaker"
+          Type="Combo"
+          Values="0,+1,+2,+3,+4,+5,+6,+7"
+          Default="0"
+          Requires="QudTweaker_Enabled==Yes">
+    <helptext>
+      Independent runtime option. A guarded patch maps only the next Stock or Restock call's incoming Tier1Wares-Tier8Wares argument and never edits the merchant's saved Tables. It can be used with or without the XML stock expansion; existing stock is not rerolled immediately.
+    </helptext>
+  </option>
+
+  <option ID="QudTweaker_MerchantRestockSpeedMultiplier"
+          DisplayText="Merchant restock speed multiplier"
+          Category="Mod: QudTweaker"
+          Type="Slider"
+          Min="1"
+          Max="10"
+          Increment="1"
+          Default="1"
+          Requires="QudTweaker_Enabled==Yes">
+    <helptext>
+      Live runtime multiplier for automatic GenericInventoryRestocker cooldown checks. 1 is original; 10 changes a normal 5-day check interval to 0.5 day. It preserves each merchant's original saved frequency, same-zone rule, restock chance, and inventory filters.
+    </helptext>
+  </option>
+
+  <option ID="QudTweaker_MerchantFixedStockEnabled"
+          DisplayText="Enable fixed luxury merchant stock additions"
+          Category="Mod: QudTweaker"
+          Type="Checkbox"
+          Default="No"
+          Restart="true"
+          Requires="QudTweaker_Enabled==Yes">
+    <helptext>
+      Additive only. Every merchant using the vanilla GenericInventoryRestocker receives the fixed curated Artifact 7/8 and high-end vanilla item package once per Stock or Restock cycle, including extra data disks. Ichor merchants additionally receive five original containers of each selected rare liquid. This never replaces original stock. Fully restart after changing it; existing inventory is not rerolled immediately.
+    </helptext>
+  </option>
+
+  <option ID="QudTweaker_DisassemblyEnabled"
+          DisplayText="Enable disassembly recovery tweaks"
+          Category="Mod: QudTweaker"
+          Type="Checkbox"
+          Default="No"
+          Requires="QudTweaker_Enabled==Yes" />
+
+  <option ID="QudTweaker_IncludeModBits"
+          DisplayText="Include installed-modification bits"
+          Category="Mod: QudTweaker"
+          Type="Checkbox"
+          Default="Yes"
+          Requires="QudTweaker_Enabled==Yes,QudTweaker_DisassemblyEnabled==Yes" />
+
+  <option ID="QudTweaker_DisassemblyBitChance"
+          DisplayText="Ordinary per-bit recovery chance (%)"
+          Category="Mod: QudTweaker"
+          Type="Combo"
+          Values="50,75,100"
+          Default="100"
+          Requires="QudTweaker_Enabled==Yes,QudTweaker_DisassemblyEnabled==Yes" />
+
+  <option ID="QudTweaker_PropertyCrimeEnabled"
+          DisplayText="Disable property-crime consequences"
+          Category="Mod: QudTweaker"
+          Type="Checkbox"
+          Default="No"
+          Requires="QudTweaker_Enabled==Yes">
+    <helptext>
+      Keeps the ownership warning, suppresses player Theft and Trespass help broadcasts, and permanently clears the original Owner field after a successful take.
+    </helptext>
+  </option>
+
+  <option ID="QudTweaker_RecoilWithHostilesEnabled"
+          DisplayText="Allow recoilers with hostiles nearby"
+          Category="Mod: QudTweaker"
+          Type="Checkbox"
+          Default="No"
+          Requires="QudTweaker_Enabled==Yes">
+    <helptext>
+      Bypasses only the player's nearby-hostiles restriction in the original recoiler teleport path. Charge, cooldown, destination, plane, normality, and all other original restrictions still apply.
+    </helptext>
+  </option>
+
+  <option ID="QudTweaker_PreventPermanentStatSapEnabled"
+          DisplayText="Prevent permanent Stat Sap attribute loss"
+          Category="Mod: QudTweaker"
+          Type="Checkbox"
+          Default="No"
+          Requires="QudTweaker_Enabled==Yes">
+    <helptext>
+      Protects only the original player body's Strength, Toughness, Agility, Intelligence, Ego, and Willpower from SapOnPenetration's final permanent BaseValue loss. The original hit, damage, message, popup, sound, interruption, and hostility still occur. Life Sap and Hitpoints are not protected.
+    </helptext>
+  </option>
+
+  <option ID="QudTweaker_GarbageEnabled"
+          DisplayText="Enable garbage-rifling probability tweaks"
+          Category="Mod: QudTweaker"
+          Type="Checkbox"
+          Default="No"
+          Requires="QudTweaker_Enabled==Yes">
+    <helptext>
+      Enables the three live probability sliders below. Each 0-100% slider maps to an exact 0.00-1.00 probability in 0.01 steps. Scrap plus Junk values above 100% are proportionally normalized and reported.
+    </helptext>
+  </option>
+
+  <option ID="QudTweaker_GarbageJournalChancePercent"
+          DisplayText="Garbage journal discovery chance (%)"
+          Category="Mod: QudTweaker"
+          Type="Slider"
+          Min="0"
+          Max="100"
+          Increment="1"
+          Default="20"
+          Requires="QudTweaker_Enabled==Yes,QudTweaker_GarbageEnabled==Yes">
+    <helptext>
+      Independent Trash Divining journal probability. 0-100% maps to 0.00-1.00 and takes effect on the next garbage-rifling attempt.
+    </helptext>
+  </option>
+
+  <option ID="QudTweaker_GarbageScrapChancePercent"
+          DisplayText="Garbage scrap chance (%)"
+          Category="Mod: QudTweaker"
+          Type="Slider"
+          Min="0"
+          Max="100"
+          Increment="1"
+          Default="40"
+          Requires="QudTweaker_Enabled==Yes,QudTweaker_GarbageEnabled==Yes">
+    <helptext>
+      Absolute Scavenger scrap probability before Scrap/Junk normalization. 0-100% maps to 0.00-1.00 and takes effect immediately.
+    </helptext>
+  </option>
+
+  <option ID="QudTweaker_GarbageJunkChancePercent"
+          DisplayText="Garbage junk chance (%)"
+          Category="Mod: QudTweaker"
+          Type="Slider"
+          Min="0"
+          Max="100"
+          Increment="1"
+          Default="10"
+          Requires="QudTweaker_Enabled==Yes,QudTweaker_GarbageEnabled==Yes">
+    <helptext>
+      Absolute Scavenger junk probability before Scrap/Junk normalization. If Scrap plus Junk exceeds 100%, both are proportionally normalized and Nothing becomes 0%.
+    </helptext>
+  </option>
+
+  <option ID="QudTweaker_MutationLevelEnabled"
+          DisplayText="Enable higher mutation levels"
+          Category="Mod: QudTweaker"
+          Type="Checkbox"
+          Default="No"
+          Requires="QudTweaker_Enabled==Yes" />
+
+  <option ID="QudTweaker_MutationMaxLevel"
+          DisplayText="Maximum ordinary mutation level"
+          Category="Mod: QudTweaker"
+          Type="Combo"
+          Values="10,15,20,30,50"
+          Default="20"
+          Requires="QudTweaker_Enabled==Yes,QudTweaker_MutationLevelEnabled==Yes" />
+
+  <option ID="QudTweaker_MutationLevelCapMode"
+          DisplayText="Character-level mutation cap"
+          Category="Mod: QudTweaker"
+          Type="Combo"
+          Values="Vanilla,Relaxed,Disabled"
+          Default="Relaxed"
+          Requires="QudTweaker_Enabled==Yes,QudTweaker_MutationLevelEnabled==Yes" />
+
+  <option ID="QudTweaker_EsperHunterEncounterPercent"
+          DisplayText="Esper Hunter encounter chance multiplier (%)"
+          Category="Mod: QudTweaker"
+          Type="Slider"
+          Min="0"
+          Max="100"
+          Increment="5"
+          Default="100"
+          Requires="QudTweaker_Enabled==Yes">
+    <helptext>
+      Live multiplier for normal zone-activation Esper Hunter encounters. 100% is original; 0% suppresses future normal rolls. It does not change Psychic Glimmer, hunter count or strength, already spawned hunters, wishes, or direct summoning abilities.
+    </helptext>
+  </option>
+
+  <option ID="QudTweaker_MutationRerollEnabled"
+          DisplayText="Enable mutation choice reroll"
+          Category="Mod: QudTweaker"
+          Type="Checkbox"
+          Default="No"
+          Requires="QudTweaker_Enabled==Yes">
+    <helptext>
+      Adds Reroll choices to the original mutation-choice popup. Rerolling advances the original RandomMutationBuy seed but grants nothing and spends no mutation points; the final selected mutation follows the original installation and payment flow. Irritable Genome remains random.
+    </helptext>
+  </option>
+
+  <option ID="QudTweaker_HybridEnabled"
+          DisplayText="Enable True Kin mutations and Mutant cybernetics"
+          Category="Mod: QudTweaker"
+          Type="Checkbox"
+          Default="No"
+          Restart="true"
+          Requires="QudTweaker_Enabled==Yes">
+    <helptext>
+      New Mutated Humans receive 2 Cybernetics License Points; new True Kin receive 12 Mutation Points and the original mutation categories. Existing-character access and True Kin level-up mutation points require runtime support. Restart after changing this option.
+    </helptext>
+  </option>
+
+  <option ID="QudTweaker_LootEnabled"
+          DisplayText="Enable extra monster loot"
+          Category="Mod: QudTweaker"
+          Type="Checkbox"
+          Default="No"
+          Requires="QudTweaker_Enabled==Yes">
+    <helptext>
+      Exact 0-1 ExtraCommonChance and ExtraRareChance values are read from DataManager.LocalPath("QudTweaker/GlobalConfig.json"). Recommended defaults are 0.10 and 0.01.
+    </helptext>
+  </option>
+
+  <option ID="QudTweaker_LootTierOffset"
+          DisplayText="Extra monster loot Tier offset"
+          Category="Mod: QudTweaker"
+          Type="Combo"
+          Values="0,+1,+2"
+          Default="+1"
+          Requires="QudTweaker_Enabled==Yes,QudTweaker_LootEnabled==Yes">
+    <helptext>Offsets only QudTweaker's extra common and rare population-table draws, then constrains the result to Tier 1-8.</helptext>
+  </option>
+
+  <option ID="QudTweaker_ExtraEquipmentSlotsEnabled"
+          DisplayText="Enable permanent body and equipment slot expansions"
+          Category="Mod: QudTweaker"
+          Type="Checkbox"
+          Default="No"
+          Requires="QudTweaker_Enabled==Yes">
+    <helptext>
+      Extra original BodyParts are permanent save data. Turning this option off, lowering a count, or uninstalling QudTweaker does not remove managed parts, equipment, or cybernetics.
+    </helptext>
+  </option>
+
+  <option ID="QudTweaker_ExtraCompleteHeads"
+          DisplayText="Complete extra Head + Face groups"
+          Category="Mod: QudTweaker"
+          Type="Combo"
+          Values="0,1"
+          Default="0"
+          Requires="QudTweaker_Enabled==Yes,QudTweaker_ExtraEquipmentSlotsEnabled==Yes">
+    <helptext>Adds one vanilla-style biological Head with a child Face. The two original BodyParts naturally provide two implant locations and participate in armor, dismemberment, and regeneration.</helptext>
+  </option>
+
+  <option ID="QudTweaker_ExtraCompleteArmPairs"
+          DisplayText="Complete extra Arm pairs"
+          Category="Mod: QudTweaker"
+          Type="Combo"
+          Values="0,1"
+          Default="0"
+          Requires="QudTweaker_Enabled==Yes,QudTweaker_ExtraEquipmentSlotsEnabled==Yes">
+    <helptext>Adds two biological Arms, their two child Hands, and one dependent plural Hands slot. The two Arms and plural Hands naturally provide three implant locations; this does not grant Multiple Arms mutation attack bonuses.</helptext>
+  </option>
+
+  <option ID="QudTweaker_ExtraFeetPairs"
+          DisplayText="Extra Feet groups"
+          Category="Mod: QudTweaker"
+          Type="Combo"
+          Values="0,1"
+          Default="0"
+          Requires="QudTweaker_Enabled==Yes,QudTweaker_ExtraEquipmentSlotsEnabled==Yes">
+    <helptext>Adds one biological plural Feet BodyPart, providing one equipment and implant location with the original mobility, armor, dismemberment, and regeneration behavior.</helptext>
+  </option>
+
+  <option ID="QudTweaker_ExtraImplantableBacks"
+          DisplayText="Extra implantable biological Back"
+          Category="Mod: QudTweaker"
+          Type="Combo"
+          Values="0,1"
+          Default="0"
+          Requires="QudTweaker_Enabled==Yes,QudTweaker_ExtraEquipmentSlotsEnabled==Yes">
+    <helptext>Adds one normal Animal, non-Extrinsic Back under the root Body. It provides both a Back equipment slot and one original Back cybernetics location.</helptext>
+  </option>
+
+  <option ID="QudTweaker_ExtraImplantableFaces"
+          DisplayText="Extra implantable biological Face"
+          Category="Mod: QudTweaker"
+          Type="Combo"
+          Values="0,1"
+          Default="0"
+          Requires="QudTweaker_Enabled==Yes,QudTweaker_ExtraEquipmentSlotsEnabled==Yes">
+    <helptext>Adds one normal Animal, non-Extrinsic Face under an eligible Head, providing both a Face equipment slot and one original Face cybernetics location. This is not the non-implantable two-faced Extra Face variant.</helptext>
+  </option>
+
+  <option ID="QudTweaker_ExtraHands"
+          DisplayText="Extra Hand slots"
+          Category="Mod: QudTweaker"
+          Type="Combo"
+          Values="0,1,2,3,4"
+          Default="0"
+          Requires="QudTweaker_Enabled==Yes,QudTweaker_ExtraEquipmentSlotsEnabled==Yes">
+    <helptext>Each added Hand is a permanent real vanilla limb, not merely a passive slot. It can hold weapons and participate in combat, dismemberment, and regeneration, but no original cybernetic targets the singular Hand slot.</helptext>
+  </option>
+
+  <option ID="QudTweaker_ExtraMissileWeapons"
+          DisplayText="Extra Missile Weapon slots"
+          Category="Mod: QudTweaker"
+          Type="Combo"
+          Values="0,1,2,3,4"
+          Default="0"
+          Requires="QudTweaker_Enabled==Yes,QudTweaker_ExtraEquipmentSlotsEnabled==Yes" />
+
+  <option ID="QudTweaker_ExtraFloatingNearby"
+          DisplayText="Extra Floating Nearby slots"
+          Category="Mod: QudTweaker"
+          Type="Combo"
+          Values="0,1,2"
+          Default="0"
+          Requires="QudTweaker_Enabled==Yes,QudTweaker_ExtraEquipmentSlotsEnabled==Yes" />
+
+  <option ID="QudTweaker_DebugBindsEnabled"
+          DisplayText="Load QudTweaker built-in debug binds"
+          Category="Mod: QudTweaker"
+          Type="Checkbox"
+          Default="Yes"
+          Restart="true">
+    <helptext>
+      Loads key bindings for the game's existing CmdWish, CmdWishMenu, CmdXP, CmdExplore, CmdNoclipD, CmdNoclipU, CmdShowReachability, and CmdShowFPS commands, plus Wish Menu entries for QudTweaker's base-only appearance editor and the original allloved wish. QudTweaker does not replace the built-in command handlers. Restart after changing this option.
+    </helptext>
+  </option>
+</options>

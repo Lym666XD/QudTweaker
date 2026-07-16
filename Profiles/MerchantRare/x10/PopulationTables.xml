@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<populations>
+  <population Name="Tier1Wares" Load="Merge">
+    <group Name="Items" Load="Merge">
+      <group Name="QudTweakerMerchantRareBonus" Style="pickeach">
+        <table Name="Junk 1R" Number="10" />
+      </group>
+    </group>
+  </population>
+  <population Name="Tier2Wares" Load="Merge">
+    <group Name="Items" Load="Merge">
+      <group Name="QudTweakerMerchantRareBonus" Style="pickeach">
+        <table Name="Junk 2R" Number="10" />
+      </group>
+    </group>
+  </population>
+  <population Name="Tier3Wares" Load="Merge">
+    <group Name="Items" Load="Merge">
+      <group Name="QudTweakerMerchantRareBonus" Style="pickeach">
+        <table Name="Junk 3R" Number="10" />
+      </group>
+    </group>
+  </population>
+  <population Name="Tier4Wares" Load="Merge">
+    <group Name="Items" Load="Merge">
+      <group Name="QudTweakerMerchantRareBonus" Style="pickeach">
+        <table Name="Junk 4R" Number="10" />
+      </group>
+    </group>
+  </population>
+  <population Name="Tier5Wares" Load="Merge">
+    <group Name="Items" Load="Merge">
+      <group Name="QudTweakerMerchantRareBonus" Style="pickeach">
+        <table Name="Junk 5R" Number="10" />
+      </group>
+    </group>
+  </population>
+  <population Name="Tier6Wares" Load="Merge">
+    <group Name="Items" Load="Merge">
+      <group Name="QudTweakerMerchantRareBonus" Style="pickeach">
+        <table Name="Junk 6R" Number="10" />
+      </group>
+    </group>
+  </population>
+  <population Name="Tier7Wares" Load="Merge">
+    <group Name="Items" Load="Merge">
+      <group Name="QudTweakerMerchantRareBonus" Style="pickeach">
+        <table Name="Junk 7R" Number="10" />
+      </group>
+    </group>
+  </population>
+  <population Name="Tier8Wares" Load="Merge">
+    <group Name="Items" Load="Merge">
+      <group Name="QudTweakerMerchantRareBonus" Style="pickeach">
+        <table Name="Junk 8R" Number="10" />
+      </group>
+    </group>
+  </population>
+</populations>

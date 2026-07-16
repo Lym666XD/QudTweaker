@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="utf-8"?>
+<populations>
+  <!--
+    This table is generated transiently by QudTweaker once per vanilla merchant
+    stock/restock cycle. It deliberately contains only vanilla blueprints, and
+    the restocker's saved Tables list is never changed to this custom name.
+
+    Artifact 7 and Artifact 8 have been recursively flattened and deduplicated:
+    54 direct artifact entries plus 45 eligible cybernetics entries. Every
+    unique entry is guaranteed once, except DataDisk, which is guaranteed ten
+    times in total.
+  -->
+  <population Name="QudTweakerFixedLuxuryMerchantStock">
+    <group Name="Items" Style="pickeach">
+      <!-- Flattened Artifact 7/8 entries (54 unique vanilla blueprints). -->
+      <object Blueprint="Green Security Card" Number="1" />
+      <object Blueprint="Blue Security Card" Number="1" />
+      <object Blueprint="DataDisk" Number="10" />
+      <object Blueprint="StasisGrenade3" Number="1" />
+      <object Blueprint="SunderGrenade3" Number="1" />
+      <object Blueprint="SleepGasGrenade3" Number="1" />
+      <object Blueprint="FlashbangGrenade3" Number="1" />
+      <object Blueprint="EMPGrenade3" Number="1" />
+      <object Blueprint="PlasmaGrenade3" Number="1" />
+      <object Blueprint="PhaseGrenade1" Number="1" />
+      <object Blueprint="DefoliantGrenade3" Number="1" />
+      <object Blueprint="FireSupportGrenade3" Number="1" />
+      <object Blueprint="TimeDilationGrenade3" Number="1" />
+      <object Blueprint="NormalityGasGrenade1" Number="1" />
+      <object Blueprint="GravityGrenade3" Number="1" />
+      <object Blueprint="GlitterGrenade3" Number="1" />
+      <object Blueprint="Purple Security Card" Number="1" />
+      <object Blueprint="Antimatter Cell" Number="1" />
+      <object Blueprint="Geomagnetic Disc" Number="1" />
+      <object Blueprint="Point-Defense Drone" Number="1" />
+      <object Blueprint="Ontological Anchor" Number="1" />
+      <object Blueprint="Ninefold Boots" Number="1" />
+      <object Blueprint="Thermo Cask" Number="1" />
+      <object Blueprint="Gas Tumbler" Number="1" />
+      <object Blueprint="Magnetic Bottle" Number="1" />
+      <object Blueprint="Syphon Baton" Number="1" />
+      <object Blueprint="VISAGE" Number="1" />
+      <object Blueprint="Portable Wall" Number="1" />
+      <object Blueprint="Spiral Borer" Number="1" />
+      <object Blueprint="Displacer Bracelet" Number="1" />
+      <object Blueprint="Maghammer" Number="1" />
+      <object Blueprint="Neuro Animator" Number="1" />
+      <object Blueprint="Spray-a-Brain" Number="1" />
+      <object Blueprint="Ruin Recoiler" Number="1" />
+      <object Blueprint="Gyrocopter Backpack" Number="1" />
+      <object Blueprint="Slip Ring" Number="1" />
+      <object Blueprint="Step Sowers" Number="1" />
+      <object Blueprint="Rocket Skates" Number="1" />
+      <object Blueprint="Anti-Gravity Boots" Number="1" />
+      <object Blueprint="Longreach Grappling Gun" Number="1" />
+      <object Blueprint="Chiral Rings" Number="1" />
+      <object Blueprint="3D Cobblers" Number="1" />
+      <object Blueprint="Night-Sight Interpolators" Number="1" />
+      <object Blueprint="Precision Nanon Fingers" Number="1" />
+      <object Blueprint="Palladium Mesh Tabard" Number="1" />
+      <object Blueprint="Psychic Meridian" Number="1" />
+      <object Blueprint="Dazzle Cheek" Number="1" />
+      <object Blueprint="Transkinetic Cuffs" Number="1" />
+      <object Blueprint="Psychodyne Helmet" Number="1" />
+      <object Blueprint="Leyline Puppeteers" Number="1" />
+      <object Blueprint="Tri-Hologram Bracelet" Number="1" />
+      <object Blueprint="High-Energy Thermo Cask" Number="1" />
+      <object Blueprint="CyberneticsCreditWedge3" Number="1" />
+      <object Blueprint="Timecube" Number="1" />
+
+      <!-- Cybernetics reachable from Artifact 7/8 (45 unique blueprints). -->
+      <object Blueprint="DermalPlating" Number="1" />
+      <object Blueprint="TransparentSkin" Number="1" />
+      <object Blueprint="BionicHands" Number="1" />
+      <object Blueprint="BeautifulVisage" Number="1" />
+      <object Blueprint="UltraElasticAnkleTendons" Number="1" />
+      <object Blueprint="BionicArm" Number="1" />
+      <object Blueprint="GiantHands" Number="1" />
+      <object Blueprint="SecurityInterlock" Number="1" />
+      <object Blueprint="IntravenousPort" Number="1" />
+      <object Blueprint="HighGradeDermalInsulation" Number="1" />
+      <object Blueprint="DopamineSynth" Number="1" />
+      <object Blueprint="BionicHeart" Number="1" />
+      <object Blueprint="CustomVisage" Number="1" />
+      <object Blueprint="MatterRecompositer" Number="1" />
+      <object Blueprint="SingleSkillsoft3" Number="1" />
+      <object Blueprint="Schemasoft3" Number="1" />
+      <object Blueprint="MotorizedTreads" Number="1" />
+      <object Blueprint="GunRack" Number="1" />
+      <object Blueprint="TreeSkillsoft" Number="1" />
+      <object Blueprint="FulleriteHandBones" Number="1" />
+      <object Blueprint="EquipmentRack" Number="1" />
+      <object Blueprint="BionicLiver" Number="1" />
+      <object Blueprint="AnomalyFumigator" Number="1" />
+      <object Blueprint="MedassistModule" Number="1" />
+      <object Blueprint="PalladiumElectrodeposits" Number="1" />
+      <object Blueprint="CrysteelHandBones" Number="1" />
+      <object Blueprint="HighFidelityMatterRecompositer" Number="1" />
+      <object Blueprint="PenetratingRadar" Number="1" />
+      <object Blueprint="ReactiveTraumaPlate" Number="1" />
+      <object Blueprint="MicromanipulatorArray" Number="1" />
+      <object Blueprint="OnboardRecoiler" Number="1" />
+      <object Blueprint="BiodynamicPowerPlant" Number="1" />
+      <object Blueprint="OpticalMultiscanner" Number="1" />
+      <object Blueprint="MagneticCore" Number="1" />
+      <object Blueprint="StasisProjector" Number="1" />
+      <object Blueprint="SocialCoprocessor" Number="1" />
+      <object Blueprint="GraftedMirrorArm" Number="1" />
+      <object Blueprint="HolographicVisage" Number="1" />
+      <object Blueprint="StasisEntangler" Number="1" />
+      <object Blueprint="Phase-Adaptive Scope" Number="1" />
+      <object Blueprint="PrecisionForceLathe" Number="1" />
+      <object Blueprint="CathedraSapphire" Number="1" />
+      <object Blueprint="CathedraRuby" Number="1" />
+      <object Blueprint="CathedraWhiteOpal" Number="1" />
+      <object Blueprint="CathedraBlackOpal" Number="1" />
+
+      <!-- Additional useful, non-unique, non-quest vanilla items. -->
+      <object Blueprint="Metamorphic Polygel" Number="1" />
+      <object Blueprint="NectarTonic" Number="1" />
+      <object Blueprint="Small Sphere of Negative Weight" Number="1" />
+      <object Blueprint="Hoversled" Number="1" />
+      <object Blueprint="Programmable Recoiler" Number="1" />
+      <object Blueprint="Phase Cannon" Number="1" />
+      <object Blueprint="Spaser Rifle" Number="1" />
+      <object Blueprint="Linear Cannon" Number="1" />
+      <object Blueprint="Space Inverter" Number="1" />
+      <object Blueprint="Zetachrome Lune" Number="1" />
+      <object Blueprint="Zetachrome Apex" Number="1" />
+      <object Blueprint="Zetachrome Gloves" Number="1" />
+      <object Blueprint="Zetachrome Pumps" Number="1" />
+      <object Blueprint="Dream Rondure" Number="1" />
+      <object Blueprint="UbernostrumTonic" Number="1" />
+
+      <!-- Player-selectable Schrodinger page. -->
+      <object Blueprint="FactionDeed" Number="10" />
+    </group>
+  </population>
+
+  <!--
+    Legendary ichor merchants already generate IchorMerchantInventory before
+    their legendary bonus table, so merge only the base inventory to avoid
+    adding these fixed quantities twice.
+  -->
+  <population Name="IchorMerchantInventory" Load="Merge">
+    <group Name="Items" Load="Merge">
+      <group Name="QudTweakerFixedRareLiquids" Style="pickeach">
+        <object Blueprint="CloningDraughtWaterskin_Ingredient" Number="5" />
+        <object Blueprint="FluxPhial" Number="5" />
+        <object Blueprint="BrainBrinePhial" Number="5" />
+        <object Blueprint="SunSlagPhial" Number="5" />
+        <object Blueprint="Entropy Cyst" Number="5" />
+      </group>
+    </group>
+  </population>
+</populations>

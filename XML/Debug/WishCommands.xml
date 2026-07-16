@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<wishcommands>
+  <wish DisplayName="Open base-only appearance editor (QudTweaker)"
+        Commands="qudtweaker:appearance"
+        Icon="Mutations/beguiling.bmp"
+        ColorPair="cC" />
+  <wish DisplayName="Make all factions love you (QudTweaker)"
+        Commands="allloved"
+        Icon="Mutations/beguiling.bmp"
+        ColorPair="wW" />
+</wishcommands>

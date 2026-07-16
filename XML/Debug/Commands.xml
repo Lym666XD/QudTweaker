@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<commands>
+  <command ID="CmdWish" DisplayText="Wish (QudTweaker)"
+           Category="Debug" Layer="Adventure" Auto="DownPass">
+    <keyboardBind Key="f10" />
+    <keyboardBind Modifier="ctrl" Key="w" />
+  </command>
+
+  <command ID="CmdWishMenu" DisplayText="Wish Menu (QudTweaker)"
+           Category="Debug" Layer="Adventure" Auto="DownPass">
+    <keyboardBind Modifier="shift" Key="f10" />
+  </command>
+
+  <command ID="CmdXP" DisplayText="Gain 250,000 XP (QudTweaker)"
+           Category="Debug" Layer="Adventure" Auto="DownPass">
+    <keyboardBind Modifier="ctrl" Key="x" />
+  </command>
+
+  <command ID="CmdExplore" DisplayText="Reveal the whole map (QudTweaker)"
+           Category="Debug" Layer="Adventure" Auto="DownPass">
+    <keyboardBind Key="f7" />
+  </command>
+
+  <command ID="CmdNoclipD" DisplayText="Noclip down (QudTweaker)"
+           Category="Debug" Layer="Adventure" Auto="DownPass">
+    <keyboardBind Modifier="ctrl" Key="pagedown" />
+  </command>
+
+  <command ID="CmdNoclipU" DisplayText="Noclip up (QudTweaker)"
+           Category="Debug" Layer="Adventure" Auto="DownPass">
+    <keyboardBind Modifier="ctrl" Key="pageup" />
+  </command>
+
+  <command ID="CmdShowReachability" DisplayText="Show reachability map (QudTweaker)"
+           Category="Debug" Layer="Adventure" Auto="DownPass">
+    <keyboardBind Modifier="ctrl" Key="r" />
+  </command>
+
+  <command ID="CmdShowFPS" DisplayText="Show FPS (QudTweaker)"
+           Category="Debug" Layer="Adventure" Auto="DownPass">
+    <keyboardBind Modifier="ctrl" Key="f3" />
+  </command>
+</commands>

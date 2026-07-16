@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<genotypes>
+  <genotype Name="Mutated Human"
+            CyberneticsLicensePoints="2" />
+
+  <genotype Name="True Kin"
+            MutationPoints="12"
+            AllowedMutationCategories="*" />
+</genotypes>

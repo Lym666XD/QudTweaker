@@ -1,0 +1,9 @@
+{
+  "SchemaVersion": 1,
+  "JournalChance": 0.2,
+  "ScrapChance": 0.4,
+  "JunkChance": 0.1,
+  "ExtraCommonChance": 0.1,
+  "ExtraRareChance": 0.01,
+  "PreferUsefulJournals": true
+}

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<genotypes>
+  <genotype Name="Mutated Human"
+            StatPoints="88"
+            MutationPoints="24" />
+
+  <genotype Name="True Kin"
+            StatPoints="100"
+            CyberneticsLicensePoints="4" />
+</genotypes>

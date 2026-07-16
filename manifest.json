@@ -1,0 +1,132 @@
+{
+  "id": "Lym_QudTweaker",
+  "title": "QudTweaker",
+  "description": "Modular, opt-in Caves of Qud tweaks with uninstall-safe static data, a base-only Render appearance editor, and configurable built-in debug binds.",
+  "version": "0.7.0",
+  "author": "lym666 and Codex",
+  "tags": "Cheat,Debug,QoL,Script,XML",
+  "Directories": [
+    {
+      "Path": "Scripts"
+    },
+    {
+      "Path": "XML/Core"
+    },
+    {
+      "Path": "XML/Debug",
+      "Options": [
+        "QudTweaker_DebugBindsEnabled==Yes"
+      ]
+    },
+    {
+      "Path": "XML/Genotypes/Base",
+      "Options": [
+        "QudTweaker_Enabled==Yes",
+        "QudTweaker_StartingStatsEnabled==Yes"
+      ]
+    },
+    {
+      "Path": "XML/Genotypes/Hybrid",
+      "Options": [
+        "QudTweaker_Enabled==Yes",
+        "QudTweaker_HybridEnabled==Yes"
+      ]
+    },
+    {
+      "Path": "Profiles/MerchantFixed",
+      "Options": [
+        "QudTweaker_Enabled==Yes",
+        "QudTweaker_MerchantFixedStockEnabled==Yes"
+      ]
+    },
+    {
+      "Path": "Profiles/Merchant/x1",
+      "Options": [
+        "QudTweaker_Enabled==Yes",
+        "QudTweaker_MerchantEnabled==Yes",
+        "QudTweaker_MerchantStockProfile==1x"
+      ]
+    },
+    {
+      "Path": "Profiles/Merchant/x2",
+      "Options": [
+        "QudTweaker_Enabled==Yes",
+        "QudTweaker_MerchantEnabled==Yes",
+        "QudTweaker_MerchantStockProfile==2x"
+      ]
+    },
+    {
+      "Path": "Profiles/Merchant/x3",
+      "Options": [
+        "QudTweaker_Enabled==Yes",
+        "QudTweaker_MerchantEnabled==Yes",
+        "QudTweaker_MerchantStockProfile==3x"
+      ]
+    },
+    {
+      "Path": "Profiles/Merchant/x5",
+      "Options": [
+        "QudTweaker_Enabled==Yes",
+        "QudTweaker_MerchantEnabled==Yes",
+        "QudTweaker_MerchantStockProfile==5x"
+      ]
+    },
+    {
+      "Path": "Profiles/Merchant/x10",
+      "Options": [
+        "QudTweaker_Enabled==Yes",
+        "QudTweaker_MerchantEnabled==Yes",
+        "QudTweaker_MerchantStockProfile==10x"
+      ]
+    },
+    {
+      "Path": "Profiles/MerchantRare/p25",
+      "Options": [
+        "QudTweaker_Enabled==Yes",
+        "QudTweaker_MerchantRarePoolBonus==25%"
+      ]
+    },
+    {
+      "Path": "Profiles/MerchantRare/p50",
+      "Options": [
+        "QudTweaker_Enabled==Yes",
+        "QudTweaker_MerchantRarePoolBonus==50%"
+      ]
+    },
+    {
+      "Path": "Profiles/MerchantRare/x1",
+      "Options": [
+        "QudTweaker_Enabled==Yes",
+        "QudTweaker_MerchantRarePoolBonus==1"
+      ]
+    },
+    {
+      "Path": "Profiles/MerchantRare/x2",
+      "Options": [
+        "QudTweaker_Enabled==Yes",
+        "QudTweaker_MerchantRarePoolBonus==2"
+      ]
+    },
+    {
+      "Path": "Profiles/MerchantRare/x3",
+      "Options": [
+        "QudTweaker_Enabled==Yes",
+        "QudTweaker_MerchantRarePoolBonus==3"
+      ]
+    },
+    {
+      "Path": "Profiles/MerchantRare/x5",
+      "Options": [
+        "QudTweaker_Enabled==Yes",
+        "QudTweaker_MerchantRarePoolBonus==5"
+      ]
+    },
+    {
+      "Path": "Profiles/MerchantRare/x10",
+      "Options": [
+        "QudTweaker_Enabled==Yes",
+        "QudTweaker_MerchantRarePoolBonus==10"
+      ]
+    }
+  ]
+}

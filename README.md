@@ -1,0 +1,212 @@
+# QudTweaker
+
+QudTweaker 是一组模块化、默认关闭的 Caves of Qud 轻量修改 / 作弊功能。稳定 Mod ID 为 `Lym_QudTweaker`。
+
+设计原则：
+
+- 不增加自定义物品、词条、genotype 或义体类型；
+- 不把 QudTweaker 自定义 `IPart`、`Effect` 或 `GameSystem` 写进存档；
+- 永久结果只使用原版 XP、属性、物品、`Mod*`、突变、义体、journal、Reputation、`BodyPart` 和 `Render` 字段；
+- 运行时规则在关闭功能或卸载后恢复原版；
+- 已经获得的原版结果不会自动回滚。
+
+## 当前状态
+
+用户已经在游戏内完成旧有功能的一轮冒烟测试，并确认包括 Merchant rare-pool bonus 在内的功能运行正常。
+
+当前源码现已包含：完整原版式 Head / Arm / Feet / Back / Face 身体与义体扩展、商人自动补货速度倍率、防永久 Stat Sap、Esper Hunter 遭遇倍率、带 UI 的突变候选重抽、base-only 外观编辑器，以及可选的固定豪华商人追加库存。这些新增功能都应视为待实机验证。
+
+准确范围、实现边界、完整身体 / 义体矩阵和测试清单位于 [Docs/Research-and-Next-Steps.zh-CN.md](Docs/Research-and-Next-Steps.zh-CN.md)。
+
+外观功能的 base-only catalog、Render-only 写入、外部首次 baseline、恢复边界和完整测试矩阵位于 [Docs/Appearance-Roadmap.zh-CN.md](Docs/Appearance-Roadmap.zh-CN.md)。源码已经实现，但尚未编译或实机验证。
+
+## 启用与配置
+
+- `Enable QudTweaker gameplay changes` 是玩法总开关，默认 **No**；
+- 每个玩法功能也默认 **No**；
+- 从属数值会保留，但只有对应功能开启时才生效；
+- 新角色属性、Hybrid、新商人库存和 Debug / Wish Menu XML 需要完全退出并重启游戏；
+- 运行时倍率、概率、商人 tier offset 和大部分规则开关无需重启。
+
+Garbage Rifling 的三个独立概率直接位于游戏 Options，均为 `0–100%`、步长 `1%`：
+
+| Slider | 默认值 |
+|---|---:|
+| Journal discovery | 20% |
+| Scrap | 40% |
+| Junk | 10% |
+
+Scrap + Junk 超过 100% 时按原比例归一化；Journal 独立计算。
+
+额外怪物掉落概率与 journal 偏好位于运行时文件：
+
+```text
+DataManager.LocalPath("QudTweaker/GlobalConfig.json")
+```
+
+`ExtraCommonChance` 和 `ExtraRareChance` 必须是有限 `0–1` 小数。修改后运行 `qudtweaker:reload`。
+
+## 当前功能
+
+### 角色与成长
+
+- XP 倍率，以及符合条件的高等级差击杀至少获得 1 XP；
+- 玩家最大负重倍率；
+- 新 Mutated Human：88 StatPoints / 24 Mutation Points；
+- 新 True Kin：100 StatPoints / 4 Cybernetics License Points；
+- 更高普通突变等级；
+- True Kin 可获得突变，Mutant 可安装义体；
+- Hybrid 新角色交叉资源：Mutant 2 license、True Kin 12 MP；
+- 老存档可用 `qudtweaker:grant-hybrid` 一次性补足交叉资源。
+
+### 物品、商人与掉落
+
+- 抑制玩家 Theft / Trespass 后果，并让成功取得的物品永久去除 Owner；
+- 普通物品更多原版修饰槽，并允许遗物安装合法原版修饰；
+- 商人高级货 / 书籍倍率；
+- 独立商人原版稀有池奖励抽取，包含温和档与刻意失衡的 5/10 抽档；
+- 可选固定豪华追加库存：所有使用原版 `GenericInventoryRestocker` 的商人每轮固定得到完整 Artifact 7/8 精选包、额外强力原版物品和更多 Data Disk；Ichor merchant 另得到五种稀有液体各 5 容器；
+- 独立 `Merchant Tier table offset`：`0` 至 `+7`，只影响本次 Stock / Restock，最高 Tier 8；
+- 独立商人自动补货速度倍率：`1–10`，默认 5 天周期在 `×10` 时按 0.5 天判定，且不改保存的原周期；
+- Garbage journal / scrap / junk 独立概率；
+- 拆解包含修饰 bits，并可提高普通 bit 回收概率；
+- 玩家击杀时额外普通 / 稀有原版掉落及 `0/+1/+2` tier 偏移。
+
+### 便利与调试
+
+- 附近有敌人时仍可使用普通、植入式和 tethered recoiler；
+- 可阻止原始玩家身体遭受未来的六项主属性永久 Stat Sap；原版命中、伤害、消息和弹窗保留；
+- Esper Hunter 正常区域遭遇概率倍率：`0–100%`，不改 Glimmer 或猎手强度；
+- 原版突变选择窗口可无限重抽候选，最终选定前不扣 MP；Irritable Genome 保持随机；
+- `qudtweaker:appearance` 打开 base-only 外观编辑器；包含 24 个 Calling/Caste、9 个原版 pregen，以及能证明本体来源时才开放的 humanoid catalog；
+- Wish Menu 中的一键全派系 Loved，调用原版 `allloved`；
+- 可选的游戏内建 Debug 快捷键；
+- 只读审计、配置重载和卸载报告命令。
+
+### Base-only 外观编辑器（待验证）
+
+- 使用搜索和原生分页选择 24 个 subtype、9 个 pregen 或 provenance 可证明的本体 humanoid 图标；Tier B humanoid 不能证明 base-only 时整组关闭；
+- 前景色和细节色只接受原版 solid color；pregen 可应用其原版背景色；不会修改角色实际 `Subtype`；
+- 只允许原始玩家身体，进入和提交时都会复核；Phased 状态、非 base 当前 baseline、无稳定 GameID 或不安全资源会拒绝修改；
+- 第一次 Apply 前按 GameID 原子保存唯一外部 baseline；精确恢复要求同一 GameID 且 Blueprint/Subtype 匹配，另提供只恢复当前原版 Subtype 图标的 reset；
+- 存档里只留下原版 `Render` 字段，不写入 QudTweaker 自定义存档类型。已选择的合法本体图标在卸载后仍可由原版读取。
+
+## Merchant rare-pool bonus
+
+该选项使用纯 XML additive merge，分别给 `Tier1Wares` 至 `Tier8Wares` 增加对应的原版 `Junk 1R` 至 `Junk 8R` 抽取。它不复制原版物品表，也不修改商人保存的 restocker Table。
+
+| 选项 | 每次标准 Tier 商人 Stock / Restock 的额外结果 |
+|---|---|
+| `Off` | 原版，不增加 |
+| `25%` | 25% 概率额外抽 1 次对应 Tier 的 R 池 |
+| `50%` | 50% 概率额外抽 1 次 |
+| `1 / 2 / 3` | 保证额外抽取对应次数 |
+| `5 / 10` | 刻意提供的强力、不平衡档 |
+
+它与 Merchant expansion stock profile 和 Tier offset 完全独立。例如 Tier 4 商人使用 `+1` offset 后实际生成 `Tier5Wares`，rare bonus 也会随之抽 `Junk 5R`。
+
+`Junk NR` 是原版稀有混合池，仍可能产出现金、rare scrap 或普通 missile，并不保证每次都是稀有护甲或神器。该选项只覆盖使用标准 `TierNWares` 的商人，不修改 Bookbinder、Tinker、Apothecary 等专业库存表。
+
+选项默认 `Off`，推荐温和值为 `50%`；更改后需要完全退出并重启。现有库存不会立即重抽，关闭或卸载后未来补货恢复原版，已经生成的商品均为原版对象。
+
+## Fixed luxury merchant stock additions
+
+`Enable fixed luxury merchant stock additions` 是一个默认 **No** 的独立总开关。它同时控制以下两组固定追加，不替换商人的任何原版库存，也不受 stock profile 倍率再次放大：
+
+### 所有 GenericInventoryRestocker 商人
+
+目标为所有使用原版 `GenericInventoryRestocker` 的商人，而不再限于 `DromadTrader1` 至 `DromadTrader8`。每次首次 Stock 或后续 Restock 的整轮只固定追加一次：
+
+- Artifact 7/8 递归展开、去重并排除唯一 / 任务物后的 99 种原版物品，每种 1 件；
+- `DataDisk` 总数提高到 10 张；其具体 schematic 仍使用原版内部随机；
+- 以下强力原版物品各 1 件：`Metamorphic Polygel`、`NectarTonic`、`Small Sphere of Negative Weight`、`Hoversled`、`Programmable Recoiler`、`Phase Cannon`、`Spaser Rifle`、`Linear Cannon`、`Space Inverter`、`Zetachrome Lune`、`Zetachrome Apex`、`Zetachrome Gloves`、`Zetachrome Pumps`、`Dream Rondure`、`UbernostrumTonic`；
+- 一张可选择已知派系的原版 `FactionDeed`；
+- `Portable Wall` 与 `Spiral Borer` 已包含在 99 种清单内，不重复追加。
+
+合计为 115 种、124 件固定商品：99 种主清单加 15 种强力补充和 1 张 `FactionDeed`；其中 `DataDisk` 由 1 件提高到 10 件。
+
+不加入 Hand-E-Nuke、Sultan relic、特殊面具或其他唯一 / 任务物。固定清单决定“出现什么和数量”，但 Data Disk、Ruin Recoiler、skillsoft 等原版动态物品仍由原版决定其内部结果。
+
+不使用 `GenericInventoryRestocker` 的静态商店或特殊交易来源不在此范围内。Ichor merchant 如果使用该原版补货部件，也会像其他商人一样得到上述 115 种、124 件固定包，并额外得到下方专属液体包。
+
+### Ichor merchant
+
+只给原版 Ichor merchant 额外固定追加五种稀有液体各 5 容器，共 25 件；其他商人不会得到这组液体：
+
+| 液体 | 原版容器 | 数量 |
+|---|---|---:|
+| cloning draught | waterskin | 5 |
+| neutron flux | phial | 5 |
+| brain brine | phial | 5 |
+| sunslag | phial | 5 |
+| warm static | Entropy Cyst | 5 |
+
+这里复用原版液体物品与原版容器，不用 C# 创建或灌装液体。开关切换需要完全退出并重启，已有库存不会立即重抽；关闭或卸载后未来补货恢复原版，已经生成或购买的原版物品仍可正常读取。
+
+## 待测试的永久身体 / 装备槽
+
+当前源码支持：
+
+| 类型 | 可选额外数量 | 新增义体位 |
+|---|---:|---:|
+| 完整 `Head → Face` 组 | 0–1 | +2 |
+| 完整 `2 Arm → 2 Hand + Hands` 手臂对 | 0–1 | +3 |
+| 复数 `Feet` 组 | 0–1 | +1 |
+| 生物可植入 `Back` | 0–1 | +1 |
+| 生物可植入 `Face` | 0–1 | +1 |
+| 裸 `Hand` | 0–4 | 0 |
+| `Missile Weapon` | 0–4 | 0 |
+| `Floating Nearby` | 0–2 | 0 |
+
+标准 Humanoid 原有 8 个义体位；五组完整生物结构全部开启后增加 8 个，总计 16 个。额外 Face 使用普通 Animal、非 Extrinsic `Face`，不是原版不可植入的 `two-faced Extra Face`。
+
+裸 `Hand` 可以持武器并参与攻击、肢解和再生，但原版义体没有单数 `Hand` slot，因此它不会增加任何义体位置，也不等价于 Multiple Arms 的完整 `Arm → Hand + Hands` 结构。
+
+全部动态原版 `BodyPart` 采用稳定 Manager 并执行“只补不删”：
+
+- 数量从 4 调回 1 不会删除已有部位；
+- 关闭功能或卸载 Mod 不会自动删除槽位或搬走装备；
+- 重装后会尝试重新识别，不应重复添加；
+- 在完整往返测试通过前，只应在可丢弃存档副本中测试。
+
+## 诊断与 Wish
+
+| 命令 | 作用 |
+|---|---|
+| `qudtweaker:reload` | 重载运行时 JSON 概率 |
+| `qudtweaker:audit` | 只读审计永久槽位和可能的自定义存档数据 |
+| `qudtweaker:uninstall` | 显示卸载摘要，不清理或删除任何永久结果 |
+| `qudtweaker:grant-hybrid` | 为已有角色一次性补足 Hybrid 交叉资源 |
+| `qudtweaker:appearance` | 打开 base-only 角色外观编辑器 |
+| `allloved` | 原版 Wish：把全部派系声望设为 2000 |
+
+启用 Debug bindings 后，`F10` / `Ctrl+W` 打开 Wish，`Shift+F10` 打开 Wish Menu。QudTweaker 只绑定游戏已有命令，不替换其 handler。
+
+## 持久化与卸载
+
+硬卸载后可以恢复原版规则，但不会撤销已经取得的结果。例如：
+
+- 已获得的 XP、属性、MP、license、journal 和派系声望保留；
+- 已生成的原版商品、掉落和 `Mod*` 保留；
+- 已去除的 `Physics.Owner` 不会恢复；
+- 已添加的动态原版 `BodyPart` 及槽内装备不会自动删除；
+- 已应用的 base-only 外观继续作为原版 `Render` 字段保留；
+- 商人 tier offset、XP / 负重倍率、recoiler override 等未来计算恢复原版。
+
+首次硬卸载步骤：
+
+1. 完全退出游戏，复制目标存档；
+2. 在副本中运行 `qudtweaker:audit`，需要时再运行 `qudtweaker:uninstall`；
+3. 关闭 gameplay master、装载期 XML 和 Debug 选项；
+4. 完全退出并重启，在副本中确认角色、物品、义体和身体槽仍可显示；
+5. 再完全退出，移走 QudTweaker；
+6. 无 Mod 载入副本，检查移动、装备、战斗和保存；
+7. 如需重装测试，再载入无 Mod 保存过的副本，确认 BodyPart 没有重复。
+
+不要在唯一长期存档上首次测试硬卸载，也不要手工编辑存档删除 BodyPart、突变、义体或物品部件。
+
+外部 `GlobalConfig.json`、日志、Hybrid grant 状态、`state/appearance-baselines.json` 及其空的 `.lock` 协调文件不属于游戏存档；保留它们不会造成无 Mod 缺类。删除 Appearance baseline 文件也不会损坏存档，但会失去精确恢复第一次修改前外观的能力。
+
+## 隔离启动
+
+Apple Silicon 可使用 [Tools/launch-qudtweaker-only-rosetta.command](Tools/launch-qudtweaker-only-rosetta.command) 以 Rosetta / x86_64 启动只暴露 QudTweaker 的隔离配置。它不会修改正常的 `Local/ModSettings.json`；详情见 [Tools/README.zh-CN.md](Tools/README.zh-CN.md)。
