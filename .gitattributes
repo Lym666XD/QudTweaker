@@ -1,5 +1,0 @@
-# Auto detect text files and perform LF normalization
-* text=auto
-
-# Keep macOS launchers executable after a Windows checkout.
-*.command text eol=lf

@@ -16,8 +16,6 @@ QudTweaker 是一组模块化、默认关闭的 Caves of Qud 轻量修改 / 作�
 
 当前 `0.8.0` 源码已通过独立静态编译。base-only 外观编辑器已经完整实现；固定豪华商人过滤、Argyve / Joppa convert 和平修复，以及身体槽减量回收是本版新增，仍需一次最新游戏加载验证。
 
-准确范围、实现边界与仍需实机验证的清单位于 [Docs/Research-and-Next-Steps.zh-CN.md](Docs/Research-and-Next-Steps.zh-CN.md)。
-
 ## 启用与配置
 
 - `Enable QudTweaker gameplay changes` 是玩法总开关，默认 **No**；
@@ -212,9 +210,5 @@ Debug bindings 默认关闭。启用后：`F10` / `Ctrl+W` 打开 Wish，`Shift+
 不要在唯一长期存档上首次测试硬卸载，也不要手工编辑存档删除 BodyPart、突变、义体或物品部件。
 
 外部 `GlobalConfig.json`、日志、旧版 Hybrid grant 状态、`state/appearance-baselines.json` 及其空的 `.lock` 协调文件不属于游戏存档；保留它们不会造成无 Mod 缺类。新版 Hybrid 一次性标记使用玩家对象上的原版整数属性，与奖励在同一存档中保存；旧外部状态只用于迁移。删除 Appearance baseline 文件也不会损坏存档，但会失去精确恢复第一次修改前外观的能力。
-
-## 隔离启动
-
-Apple Silicon 可使用 [Tools/launch-qudtweaker-only-rosetta.command](Tools/launch-qudtweaker-only-rosetta.command) 以 Rosetta / x86_64 启动只暴露 QudTweaker 的隔离配置。它不会修改正常的 `Local/ModSettings.json`；详情见 [Tools/README.zh-CN.md](Tools/README.zh-CN.md)。
 
 开发与审计协助：OpenAI Codex。Workshop 发布作者为 `lym666`。
