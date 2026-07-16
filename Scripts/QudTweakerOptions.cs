@@ -41,6 +41,7 @@ namespace QudTweaker
         public static bool IncludeModBits => Yes("IncludeModBits", true);
         public static int DisassemblyBitChance => Integer("DisassemblyBitChance", 100, 0, 100);
         public static bool PropertyCrimeEnabled => Yes("PropertyCrimeEnabled", false);
+        public static bool JoppaConvertPeaceEnabled => Yes("JoppaConvertPeaceEnabled", true);
         public static bool RecoilWithHostilesEnabled => Yes("RecoilWithHostilesEnabled", false);
         public static bool PreventPermanentStatSapEnabled => Yes("PreventPermanentStatSapEnabled", false);
         public static bool GarbageEnabled => Yes("GarbageEnabled", false);
@@ -60,7 +61,7 @@ namespace QudTweaker
         public static int ExtraFeetPairs => Integer("ExtraFeetPairs", 0, 0, 1);
         public static int ExtraImplantableBacks => Integer("ExtraImplantableBacks", 0, 0, 1);
         public static int ExtraImplantableFaces => Integer("ExtraImplantableFaces", 0, 0, 1);
-        public static bool DebugBindsEnabled => Yes("DebugBindsEnabled", true);
+        public static bool DebugBindsEnabled => Yes("DebugBindsEnabled", false);
 
         public static double JournalChance => OptionsReady
             ? Integer("GarbageJournalChancePercent", 20, 0, 100) / 100.0

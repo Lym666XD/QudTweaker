@@ -1,8 +1,8 @@
 #!/bin/zsh
 set -euo pipefail
 
-APP_SUPPORT="/Users/lym666/Library/Application Support/com.FreeholdGames.CavesOfQud"
-APP="/Users/lym666/Library/Application Support/Steam/steamapps/common/Caves of Qud/CoQ.app"
+APP_SUPPORT="${QUD_APP_SUPPORT:-$HOME/Library/Application Support/com.FreeholdGames.CavesOfQud}"
+APP="${QUD_APP:-$HOME/Library/Application Support/Steam/steamapps/common/Caves of Qud/CoQ.app}"
 EXE="$APP/Contents/MacOS/CoQ"
 MOD="$APP_SUPPORT/Mods/QudTweaker"
 NORMAL_LOCAL="$APP_SUPPORT/Local"

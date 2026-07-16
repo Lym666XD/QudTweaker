@@ -68,9 +68,7 @@ namespace QudTweaker
 
         public static void Sync(Body body, bool forceOriginalPlayer = false)
         {
-            if (_syncing
-                || body == null
-                || !QudTweakerFeatureGate.CanRun(QudTweakerOptions.ExtraEquipmentSlotsEnabled))
+            if (_syncing || body == null)
             {
                 return;
             }
@@ -80,9 +78,14 @@ namespace QudTweaker
             {
                 return;
             }
+            if (!QudTweakerFeatureGate.CanRun(QudTweakerOptions.ExtraEquipmentSlotsEnabled))
+            {
+                return;
+            }
 
             _syncing = true;
             int added = 0;
+            int removed = 0;
             bool bodyUpdateNeeded = false;
             try
             {
@@ -92,13 +95,13 @@ namespace QudTweaker
                     return;
                 }
 
-                PersistentBodyExpansion.Ensure(body, root, ref added, ref bodyUpdateNeeded);
-                EnsureCount(body, root, "Floating Nearby", "FloatingNearby", QudTweakerOptions.ExtraFloatingNearby, ref added, ref bodyUpdateNeeded);
-                EnsureCount(body, root, "Hand", "Hand", QudTweakerOptions.ExtraHands, ref added, ref bodyUpdateNeeded);
+                PersistentBodyExpansion.Reconcile(body, root, ref added, ref removed, ref bodyUpdateNeeded);
+                ReconcileCount(body, root, "Floating Nearby", "FloatingNearby", QudTweakerOptions.ExtraFloatingNearby, ref added, ref removed, ref bodyUpdateNeeded);
+                ReconcileCount(body, root, "Hand", "Hand", QudTweakerOptions.ExtraHands, ref added, ref removed, ref bodyUpdateNeeded);
 
                 if (QudTweakerOptions.ExtraMissileWeapons > 0 && body.HasPart("Hand"))
                 {
-                    EnsureCount(body, root, "Missile Weapon", "MissileWeapon", QudTweakerOptions.ExtraMissileWeapons, ref added, ref bodyUpdateNeeded);
+                    ReconcileCount(body, root, "Missile Weapon", "MissileWeapon", QudTweakerOptions.ExtraMissileWeapons, ref added, ref removed, ref bodyUpdateNeeded);
                 }
                 else if (QudTweakerOptions.ExtraMissileWeapons > 0)
                 {
@@ -106,13 +109,17 @@ namespace QudTweaker
                         "extra-slots-missile-no-hand",
                         "Extra Missile Weapon slots require at least one active Hand; none were added to this body.");
                 }
+                else
+                {
+                    ReconcileCount(body, root, "Missile Weapon", "MissileWeapon", 0, ref added, ref removed, ref bodyUpdateNeeded);
+                }
 
             }
             catch (Exception exception)
             {
                 QudTweakerLog.WarnOnce(
                     "extra-slots-sync",
-                    "Extra equipment slot synchronization failed open; existing body parts were not removed.",
+                    "Extra equipment slot synchronization stopped safely. Any completed additions, removals, or inventory transfers were retained.",
                     exception);
             }
             finally
@@ -126,7 +133,13 @@ namespace QudTweaker
                         owner?.WantToReequip();
                         if (added > 0)
                         {
-                            QudTweakerLog.Info("Added " + added + " persistent vanilla body part(s). Existing managed parts are never removed.");
+                            QudTweakerLog.Info("Added " + added + " managed vanilla body part(s).");
+                        }
+                        if (removed > 0)
+                        {
+                            QudTweakerLog.Info(
+                                "Removed " + removed
+                                + " managed vanilla body part(s) after moving their equipment and cybernetics to inventory.");
                         }
                     }
                     catch (Exception exception)
@@ -141,18 +154,36 @@ namespace QudTweaker
             }
         }
 
-        private static void EnsureCount(
+        private static void ReconcileCount(
             Body body,
             BodyPart root,
             string type,
             string managerSuffix,
             int target,
             ref int totalAdded,
+            ref int totalRemoved,
             ref bool bodyUpdateNeeded)
         {
             target = Math.Max(0, target);
             string manager = ManagerPrefix + managerSuffix;
             List<BodyPart> existing = new List<BodyPart>();
+            body.GetPartsByManager(manager, existing, EvenIfDismembered: true);
+
+            for (int i = existing.Count - 1; i >= target; i--)
+            {
+                BodyPart candidate = existing[i];
+                if (!TryRemoveManagedPart(body, candidate, out int removed))
+                {
+                    QudTweakerLog.WarnOnce(
+                        "extra-slots-remove-" + managerSuffix,
+                        "A managed " + type + " could not be removed safely; its body part and any remaining contents were retained.");
+                    break;
+                }
+                totalRemoved += removed;
+                bodyUpdateNeeded = true;
+            }
+
+            existing.Clear();
             body.GetPartsByManager(manager, existing, EvenIfDismembered: true);
             int missing = target - existing.Count;
             for (int i = 0; i < missing; i++)
@@ -170,6 +201,180 @@ namespace QudTweaker
                     added.Name = "extra " + type.ToLowerInvariant();
                     totalAdded++;
                 }
+            }
+        }
+
+        internal static void RemoveManagedParts(
+            Body body,
+            string manager,
+            ref int totalRemoved,
+            ref bool bodyUpdateNeeded)
+        {
+            if (body == null || string.IsNullOrEmpty(manager))
+            {
+                return;
+            }
+
+            List<BodyPart> existing = new List<BodyPart>();
+            body.GetPartsByManager(manager, existing, EvenIfDismembered: true);
+            for (int i = existing.Count - 1; i >= 0; i--)
+            {
+                if (TryRemoveManagedPart(body, existing[i], out int removed))
+                {
+                    totalRemoved += removed;
+                    bodyUpdateNeeded = true;
+                }
+                else
+                {
+                    QudTweakerLog.WarnOnce(
+                        "extra-slots-remove-" + manager,
+                        "A managed body structure could not be removed safely; its body part and any remaining contents were retained.");
+                    break;
+                }
+            }
+        }
+
+        private static bool TryRemoveManagedPart(Body body, BodyPart part, out int removed)
+        {
+            removed = 0;
+            GameObject owner = body?.ParentObject;
+            if (part == null || owner?.Inventory == null)
+            {
+                return false;
+            }
+
+            List<BodyPart> subtree = new List<BodyPart>();
+            CollectPartTree(part, subtree);
+
+            HashSet<GameObject> implants = new HashSet<GameObject>();
+            HashSet<GameObject> equipment = new HashSet<GameObject>();
+            for (int i = 0; i < subtree.Count; i++)
+            {
+                GameObject implant = subtree[i].Cybernetics;
+                if (implant != null)
+                {
+                    implants.Add(implant);
+                }
+
+                GameObject equipped = subtree[i].Equipped;
+                if (equipped != null && equipped.IsReal && !equipped.IsNatural())
+                {
+                    equipment.Add(equipped);
+                }
+            }
+
+            // A single implant or multi-slot item may also reference a slot
+            // outside the subtree being removed. Clear every reference to each
+            // affected object so the retained anatomy cannot point at an item
+            // that has already been returned to inventory.
+            List<BodyPart> allParts = new List<BodyPart>();
+            CollectAllBodyParts(body, allParts);
+            for (int i = 0; i < allParts.Count; i++)
+            {
+                BodyPart slot = allParts[i];
+                if (slot.Cybernetics != null && implants.Contains(slot.Cybernetics))
+                {
+                    slot.Unimplant(true);
+                }
+            }
+
+            part.UnequipPartAndChildren(false, owner.Inventory, false);
+            for (int i = 0; i < allParts.Count; i++)
+            {
+                BodyPart slot = allParts[i];
+                if (slot.Equipped != null && equipment.Contains(slot.Equipped))
+                {
+                    slot.Unequip();
+                }
+            }
+
+            foreach (GameObject implant in implants)
+            {
+                if (!EnsureInInventory(owner, implant))
+                {
+                    return false;
+                }
+            }
+            foreach (GameObject equipped in equipment)
+            {
+                if (!EnsureInInventory(owner, equipped))
+                {
+                    return false;
+                }
+            }
+
+            for (int i = 0; i < subtree.Count; i++)
+            {
+                BodyPart slot = subtree[i];
+                GameObject equipped = slot.Equipped;
+                if (slot.Cybernetics != null
+                    || (equipped != null && equipped.IsReal && !equipped.IsNatural()))
+                {
+                    return false;
+                }
+            }
+
+            removed = subtree.Count;
+            if (!body.RemovePart(part, false))
+            {
+                removed = 0;
+                return false;
+            }
+            return true;
+        }
+
+        private static bool EnsureInInventory(GameObject owner, GameObject item)
+        {
+            if (item == null
+                || !GameObject.Validate(item)
+                || !item.IsReal
+                || item.IsNatural())
+            {
+                return true;
+            }
+            if (owner.Inventory.Objects.Contains(item))
+            {
+                return true;
+            }
+            if (owner.ReceiveObject(item, true, "QudTweaker body slot reduction")
+                || owner.Inventory.Objects.Contains(item))
+            {
+                return true;
+            }
+
+            // Match vanilla Unimplant's final inventory transfer, but disable
+            // stacking so verification can still follow this exact object.
+            owner.Inventory.AddObject(item, owner, true, true, true, null);
+            return owner.Inventory.Objects.Contains(item);
+        }
+
+        private static void CollectAllBodyParts(Body body, List<BodyPart> parts)
+        {
+            CollectPartTree(body?.GetBody(), parts);
+            if (body?.DismemberedParts == null)
+            {
+                return;
+            }
+            for (int i = 0; i < body.DismemberedParts.Count; i++)
+            {
+                CollectPartTree(body.DismemberedParts[i]?.Part, parts);
+            }
+        }
+
+        private static void CollectPartTree(BodyPart part, List<BodyPart> parts)
+        {
+            if (part == null || parts.Contains(part))
+            {
+                return;
+            }
+            parts.Add(part);
+            if (part.Parts == null)
+            {
+                return;
+            }
+            for (int i = 0; i < part.Parts.Count; i++)
+            {
+                CollectPartTree(part.Parts[i], parts);
             }
         }
 

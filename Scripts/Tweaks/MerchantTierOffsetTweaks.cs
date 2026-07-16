@@ -209,6 +209,7 @@ namespace QudTweaker
                     && restocker != null
                     && restocker.ParentObject != null
                     && !restocker.ParentObject.IsTemporary
+                    && IsEligibleLuxuryMerchant(restocker.ParentObject)
                     && QudTweakerFeatureGate.CanRun(
                         QudTweakerOptions.MerchantFixedStockEnabled))
                 {
@@ -224,6 +225,24 @@ namespace QudTweaker
             }
 
             return cycle;
+        }
+
+        private static bool IsEligibleLuxuryMerchant(GameObject merchant)
+        {
+            if (merchant == null)
+            {
+                return false;
+            }
+
+            if (merchant.HasProperName || merchant.IsHero())
+            {
+                return true;
+            }
+
+            GameObjectBlueprint blueprint = merchant.GetBlueprint(false);
+            return blueprint != null
+                && (blueprint.Name == "DromadTrader"
+                    || blueprint.InheritsFrom("DromadTrader"));
         }
 
         internal static void End(StockCycle cycle)

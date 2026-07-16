@@ -31,11 +31,6 @@
     <keyboardBind Modifier="ctrl" Key="pageup" />
   </command>
 
-  <command ID="CmdShowReachability" DisplayText="Show reachability map (QudTweaker)"
-           Category="Debug" Layer="Adventure" Auto="DownPass">
-    <keyboardBind Modifier="ctrl" Key="r" />
-  </command>
-
   <command ID="CmdShowFPS" DisplayText="Show FPS (QudTweaker)"
            Category="Debug" Layer="Adventure" Auto="DownPass">
     <keyboardBind Modifier="ctrl" Key="f3" />

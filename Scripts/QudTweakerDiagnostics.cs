@@ -40,8 +40,9 @@ namespace QudTweaker
             text.AppendLine();
             text.AppendLine(BuildFootprintReport(The.Player));
             text.AppendLine();
-            text.AppendLine("Disable the mod, save from a stable state, quit to desktop, remove the folder, then load and save once without it.");
-            text.AppendLine("Extra body slots and installed vanilla mods/mutations/cybernetics are intentionally persistent and are not removed.");
+            text.AppendLine("If you want managed body slots removed, keep QudTweaker and the body feature enabled, set every extra count to 0, return to play, and verify that equipment and cybernetics reached inventory first.");
+            text.AppendLine("Then disable the mod, save from a stable state, quit to desktop, remove the folder, and load and save once without it.");
+            text.AppendLine("Any managed body slots not reduced to 0, plus other acquired vanilla mods, mutations, and results, remain persistent.");
             text.AppendLine("To restore the first recorded appearance, use qudtweaker:appearance before removal; otherwise the selected base-game Render remains safely persistent.");
             string report = text.ToString();
             QudTweakerLog.Info(report);
@@ -177,7 +178,8 @@ namespace QudTweaker
                 + Environment.NewLine + "Serialized QudTweaker parts: " + customParts
                 + Environment.NewLine + "Serialized QudTweaker effects: " + customEffects
                 + Environment.NewLine + "Serialized QudTweaker object properties: " + customProperties
-                + Environment.NewLine + "Persistent vanilla managed body slots: " + managedSlots
+                + Environment.NewLine + "Currently present vanilla managed body slots: " + managedSlots
+                + Environment.NewLine + "Audit scope: player, current zone, and inspected nested inventories; not the whole world save"
                 + Environment.NewLine + "Runtime config: " + QudTweakerConfig.FilePath
                 + Environment.NewLine + "Appearance baseline state: " + QudTweakerPaths.AppearanceBaselineStateFile;
         }

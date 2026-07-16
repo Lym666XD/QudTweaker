@@ -133,7 +133,7 @@
       <object Blueprint="UbernostrumTonic" Number="1" />
 
       <!-- Player-selectable Schrodinger page. -->
-      <object Blueprint="FactionDeed" Number="10" />
+      <object Blueprint="FactionDeed" Number="1" />
     </group>
   </population>
 

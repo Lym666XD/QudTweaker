@@ -6,9 +6,9 @@ using XRL.World.Parts;
 namespace QudTweaker
 {
     /// <summary>
-    /// Adds only vanilla, dynamically persistent BodyPart trees to the original
-    /// player body. Managed parts are intentionally never removed when options
-    /// are lowered, disabled, or the mod is uninstalled.
+    /// Reconciles vanilla, dynamically persistent BodyPart trees on the original
+    /// player body. Lowering a count while the feature is enabled removes only
+    /// QudTweaker-managed trees after their contents have been returned safely.
     /// </summary>
     internal static class PersistentBodyExpansion
     {
@@ -58,10 +58,11 @@ namespace QudTweaker
             "Fungal Outcrop", "Icy Outcrop"
         };
 
-        public static void Ensure(
+        public static void Reconcile(
             Body body,
             BodyPart root,
             ref int totalAdded,
+            ref int totalRemoved,
             ref bool bodyUpdateNeeded)
         {
             if (body == null || root == null || root.Type != "Body")
@@ -69,14 +70,40 @@ namespace QudTweaker
                 return;
             }
 
-            // Cybernetics terminals only accept non-extrinsic Animal parts.
-            // Refuse special body roots rather than creating unusable or
-            // surprising structures on an anatomy we cannot safely model.
+            if (QudTweakerOptions.ExtraCompleteHeads <= 0)
+            {
+                ExtraEquipmentSlotManager.RemoveManagedParts(body, CompleteHeadManager, ref totalRemoved, ref bodyUpdateNeeded);
+                ExtraEquipmentSlotManager.RemoveManagedParts(body, CompleteHeadFaceManager, ref totalRemoved, ref bodyUpdateNeeded);
+            }
+            if (QudTweakerOptions.ExtraCompleteArmPairs <= 0)
+            {
+                ExtraEquipmentSlotManager.RemoveManagedParts(body, CompleteHandsManager, ref totalRemoved, ref bodyUpdateNeeded);
+                ExtraEquipmentSlotManager.RemoveManagedParts(body, CompleteArmRightManager, ref totalRemoved, ref bodyUpdateNeeded);
+                ExtraEquipmentSlotManager.RemoveManagedParts(body, CompleteArmLeftManager, ref totalRemoved, ref bodyUpdateNeeded);
+                ExtraEquipmentSlotManager.RemoveManagedParts(body, CompleteHandRightManager, ref totalRemoved, ref bodyUpdateNeeded);
+                ExtraEquipmentSlotManager.RemoveManagedParts(body, CompleteHandLeftManager, ref totalRemoved, ref bodyUpdateNeeded);
+            }
+            if (QudTweakerOptions.ExtraFeetPairs <= 0)
+            {
+                ExtraEquipmentSlotManager.RemoveManagedParts(body, FeetManager, ref totalRemoved, ref bodyUpdateNeeded);
+            }
+            if (QudTweakerOptions.ExtraImplantableBacks <= 0)
+            {
+                ExtraEquipmentSlotManager.RemoveManagedParts(body, BackManager, ref totalRemoved, ref bodyUpdateNeeded);
+            }
+            if (QudTweakerOptions.ExtraImplantableFaces <= 0)
+            {
+                ExtraEquipmentSlotManager.RemoveManagedParts(body, FaceManager, ref totalRemoved, ref bodyUpdateNeeded);
+            }
+
+            // Cleanup above remains available even if another effect has
+            // transformed the body root. New cybernetics-compatible parts are
+            // still restricted to non-extrinsic Animal anatomy.
             if (!IsImplantable(root, "Body"))
             {
                 QudTweakerLog.WarnOnce(
                     "body-expansion-non-animal-root",
-                    "Body expansions require one non-extrinsic Animal Body root; this body was left unchanged.");
+                    "Body expansions require one non-extrinsic Animal Body root; no new managed parts were added.");
                 return;
             }
 

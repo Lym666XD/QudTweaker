@@ -112,8 +112,8 @@ namespace QudTweaker
 
     internal sealed class HybridGrantRecord
     {
-        public bool MutantLicenseGranted;
-        public bool TrueKinMutationPointsGranted;
+        public bool MutantLicenseGranted { get; set; }
+        public bool TrueKinMutationPointsGranted { get; set; }
     }
 
     internal sealed class HybridGrantStateFile
@@ -126,6 +126,8 @@ namespace QudTweaker
     internal static class HybridGenotypeTweaks
     {
         private static readonly object Sync = new object();
+        private const string MutantGrantMarker = "QudTweaker:HybridGrant:v2:MutantLicense";
+        private const string TrueKinGrantMarker = "QudTweaker:HybridGrant:v2:TrueKinMutationPoints";
 
         public static void OnGameLoaded()
         {
@@ -142,15 +144,26 @@ namespace QudTweaker
         [WishCommand(Command = "qudtweaker:grant-hybrid")]
         public static bool GrantHybridResources()
         {
-            string message;
-            bool success = TryGrant(The.Player, out message);
-            if (success)
+            try
             {
-                Popup.Show(message);
+                string message;
+                bool success = TryGrant(The.Player, out message);
+                if (success)
+                {
+                    Popup.Show(message);
+                }
+                else
+                {
+                    Popup.ShowFail(message);
+                }
             }
-            else
+            catch (Exception exception)
             {
-                Popup.ShowFail(message);
+                QudTweakerLog.WarnOnce(
+                    "hybrid-grant-wish",
+                    "The hybrid one-time grant stopped safely at the Wish boundary.",
+                    exception);
+                Popup.ShowFail("The hybrid grant could not be completed safely. No retry marker was intentionally consumed.");
             }
             return true;
         }
@@ -168,46 +181,39 @@ namespace QudTweaker
                 return false;
             }
 
-            string gameId;
-            try
-            {
-                gameId = The.Game?.GameID;
-            }
-            catch
-            {
-                gameId = null;
-            }
-            if (string.IsNullOrWhiteSpace(gameId))
-            {
-                message = "This save does not yet have a stable GameID; save once and try again.";
-                return false;
-            }
-
             lock (Sync)
             {
-                HybridGrantStateFile state = LoadState();
-                HybridGrantRecord record;
-                if (!state.Games.TryGetValue(gameId, out record) || record == null)
-                {
-                    record = new HybridGrantRecord();
-                    state.Games[gameId] = record;
-                }
-
                 if (player.IsMutant())
                 {
-                    if (record.MutantLicenseGranted)
+                    if (HasGrantMarker(player, MutantGrantMarker)
+                        || MigrateLegacyGrantMarker(player, MutantGrantMarker, mutantGrant: true))
                     {
-                        message = "This save has already received the Mutant hybrid cybernetics grant.";
+                        message = "This character has already received the Mutant hybrid cybernetics grant.";
                         return false;
                     }
                     int before = player.GetIntProperty("CyberneticsLicenses");
                     int amount = Math.Max(0, 2 - before);
-                    if (amount > 0)
+                    try
                     {
-                        player.ModIntProperty("CyberneticsLicenses", amount);
+                        // The marker and resource now live on the same vanilla
+                        // serialized player object. A later game save persists
+                        // them together; no external write can split the grant.
+                        player.SetIntProperty(MutantGrantMarker, 1);
+                        if (amount > 0)
+                        {
+                            player.ModIntProperty("CyberneticsLicenses", amount);
+                        }
                     }
-                    record.MutantLicenseGranted = true;
-                    SaveState(state);
+                    catch (Exception exception)
+                    {
+                        player.RemoveIntProperty(MutantGrantMarker);
+                        QudTweakerLog.WarnOnce(
+                            "hybrid-mutant-grant",
+                            "The Mutant hybrid grant failed before it could be committed.",
+                            exception);
+                        message = "The Mutant hybrid grant failed safely and may be retried.";
+                        return false;
+                    }
                     message = amount > 0
                         ? "Granted " + amount + " cybernetics license point(s), bringing the hybrid baseline to 2."
                         : "The character already has at least the 2-point hybrid cybernetics baseline; the grant is now recorded.";
@@ -216,20 +222,35 @@ namespace QudTweaker
 
                 if (player.IsTrueKin())
                 {
-                    if (record.TrueKinMutationPointsGranted)
+                    if (HasGrantMarker(player, TrueKinGrantMarker)
+                        || MigrateLegacyGrantMarker(player, TrueKinGrantMarker, mutantGrant: false))
                     {
-                        message = "This save has already received the True Kin hybrid mutation-point grant.";
+                        message = "This character has already received the True Kin hybrid mutation-point grant.";
                         return false;
                     }
                     player.RequirePart<Mutations>();
                     int before = player.Stat("MP");
                     int amount = Math.Max(0, 12 - before);
-                    if (amount > 0)
+                    try
                     {
-                        player.GainMP(amount);
+                        player.SetIntProperty(TrueKinGrantMarker, 1);
+                        if (amount > 0 && !player.GainMP(amount))
+                        {
+                            player.RemoveIntProperty(TrueKinGrantMarker);
+                            message = "The character could not receive mutation points; the one-time marker was not consumed.";
+                            return false;
+                        }
                     }
-                    record.TrueKinMutationPointsGranted = true;
-                    SaveState(state);
+                    catch (Exception exception)
+                    {
+                        player.RemoveIntProperty(TrueKinGrantMarker);
+                        QudTweakerLog.WarnOnce(
+                            "hybrid-truekin-grant",
+                            "The True Kin hybrid grant failed before it could be committed.",
+                            exception);
+                        message = "The True Kin hybrid grant failed safely and may be retried.";
+                        return false;
+                    }
                     message = amount > 0
                         ? "Granted " + amount + " mutation point(s), bringing the hybrid baseline to 12."
                         : "The character already has at least the 12-point hybrid mutation baseline; the grant is now recorded.";
@@ -239,6 +260,44 @@ namespace QudTweaker
                 message = "The current body is neither the original Mutated Human nor True Kin genotype.";
                 return false;
             }
+        }
+
+        private static bool HasGrantMarker(GameObject player, string marker)
+        {
+            return player.GetIntProperty(marker) > 0;
+        }
+
+        private static bool MigrateLegacyGrantMarker(
+            GameObject player,
+            string marker,
+            bool mutantGrant)
+        {
+            string gameId;
+            try
+            {
+                gameId = The.Game?.GameID;
+            }
+            catch
+            {
+                gameId = null;
+            }
+            if (string.IsNullOrWhiteSpace(gameId)
+                || !File.Exists(QudTweakerPaths.HybridGrantStateFile))
+            {
+                return false;
+            }
+
+            HybridGrantStateFile state = LoadState();
+            if (!state.Games.TryGetValue(gameId, out HybridGrantRecord record)
+                || record == null
+                || !(mutantGrant ? record.MutantLicenseGranted : record.TrueKinMutationPointsGranted))
+            {
+                return false;
+            }
+
+            player.SetIntProperty(marker, 1);
+            QudTweakerLog.Info("Migrated a legacy external hybrid grant record onto the vanilla player object.");
+            return true;
         }
 
         private static HybridGrantStateFile LoadState()
@@ -262,17 +321,10 @@ namespace QudTweaker
             {
                 QudTweakerLog.WarnOnce(
                     "hybrid-grant-state-read",
-                    "Hybrid grant state could not be read; no grant was recorded from that file.",
+                    "The legacy hybrid grant state could not be read; no marker was migrated from that file.",
                     exception);
                 return new HybridGrantStateFile();
             }
-        }
-
-        private static void SaveState(HybridGrantStateFile state)
-        {
-            QudTweakerPaths.EnsureDirectories();
-            string json = JsonConvert.SerializeObject(state, Formatting.Indented) + Environment.NewLine;
-            File.WriteAllText(QudTweakerPaths.HybridGrantStateFile, json);
         }
     }
 }

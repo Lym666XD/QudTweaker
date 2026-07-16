@@ -1,9 +1,9 @@
 {
   "id": "Lym_QudTweaker",
   "title": "QudTweaker",
-  "description": "Modular, opt-in Caves of Qud tweaks with uninstall-safe static data, a base-only Render appearance editor, and configurable built-in debug binds.",
-  "version": "0.7.0",
-  "author": "lym666 and Codex",
+  "description": "Modular, opt-in Caves of Qud tweaks using vanilla objects and serialized data, with a base-only Render appearance editor and optional debug binds.",
+  "version": "0.8.0",
+  "author": "lym666",
   "tags": "Cheat,Debug,QoL,Script,XML",
   "Directories": [
     {

@@ -159,7 +159,7 @@
           Restart="true"
           Requires="QudTweaker_Enabled==Yes">
     <helptext>
-      Additive only. Every merchant using the vanilla GenericInventoryRestocker receives the fixed curated Artifact 7/8 and high-end vanilla item package once per Stock or Restock cycle, including extra data disks. Ichor merchants additionally receive five original containers of each selected rare liquid. This never replaces original stock. Fully restart after changing it; existing inventory is not rerolled immediately.
+      Additive only. Standard Dromad traders, named restocking merchants, and procedurally generated legendary restocking merchants receive the fixed curated Artifact 7/8 and high-end vanilla item package once per Stock or Restock cycle. Ordinary unnamed specialist merchants do not receive that large package. All Ichor merchants still receive five original containers of each selected rare liquid. This never replaces original stock. Fully restart after changing it; existing inventory is not rerolled immediately.
     </helptext>
   </option>
 
@@ -196,6 +196,17 @@
     </helptext>
   </option>
 
+  <option ID="QudTweaker_JoppaConvertPeaceEnabled"
+          DisplayText="Keep Argyve and Joppa's Mechanimist convert peaceful"
+          Category="Mod: QudTweaker"
+          Type="Checkbox"
+          Default="Yes"
+          Requires="QudTweaker_Enabled==Yes">
+    <helptext>
+      Prevents only Argyve and Joppa's watervine farmer and Mechanimist convert from treating each other as hostile. It does not change global Joppa, Barathrumite, Mechanimist, or MechaSub faction relationships.
+    </helptext>
+  </option>
+
   <option ID="QudTweaker_RecoilWithHostilesEnabled"
           DisplayText="Allow recoilers with hostiles nearby"
           Category="Mod: QudTweaker"
@@ -225,7 +236,7 @@
           Default="No"
           Requires="QudTweaker_Enabled==Yes">
     <helptext>
-      Enables the three live probability sliders below. Each 0-100% slider maps to an exact 0.00-1.00 probability in 0.01 steps. Scrap plus Junk values above 100% are proportionally normalized and reported.
+      Enables the three live probability sliders below, raises QudTweaker-selected Scrap tables by one constrained tier, and uses PreferUsefulJournals from GlobalConfig.json. Each 0-100% slider maps to an exact 0.00-1.00 probability in 0.01 steps. Scrap plus Junk values above 100% are proportionally normalized and reported.
     </helptext>
   </option>
 
@@ -353,13 +364,13 @@
   </option>
 
   <option ID="QudTweaker_ExtraEquipmentSlotsEnabled"
-          DisplayText="Enable permanent body and equipment slot expansions"
+          DisplayText="Enable managed body and equipment slot expansions"
           Category="Mod: QudTweaker"
           Type="Checkbox"
           Default="No"
           Requires="QudTweaker_Enabled==Yes">
     <helptext>
-      Extra original BodyParts are permanent save data. Turning this option off, lowering a count, or uninstalling QudTweaker does not remove managed parts, equipment, or cybernetics.
+      Adds original BodyParts marked as QudTweaker-managed. While this feature remains enabled, lowering a count removes only surplus managed parts and moves their equipment and cybernetics to inventory. Set counts to 0 before disabling or uninstalling if you want cleanup; disabling or physically removing the mod by itself leaves existing parts in the save.
     </helptext>
   </option>
 
@@ -420,7 +431,7 @@
           Values="0,1,2,3,4"
           Default="0"
           Requires="QudTweaker_Enabled==Yes,QudTweaker_ExtraEquipmentSlotsEnabled==Yes">
-    <helptext>Each added Hand is a permanent real vanilla limb, not merely a passive slot. It can hold weapons and participate in combat, dismemberment, and regeneration, but no original cybernetic targets the singular Hand slot.</helptext>
+    <helptext>Each added Hand is a real vanilla limb, not merely a passive slot. It can hold weapons and participate in combat, dismemberment, and regeneration, but no original cybernetic targets the singular Hand slot. Lowering this count while the feature is enabled removes surplus managed Hands after returning equipment to inventory.</helptext>
   </option>
 
   <option ID="QudTweaker_ExtraMissileWeapons"
@@ -443,10 +454,10 @@
           DisplayText="Load QudTweaker built-in debug binds"
           Category="Mod: QudTweaker"
           Type="Checkbox"
-          Default="Yes"
+          Default="No"
           Restart="true">
     <helptext>
-      Loads key bindings for the game's existing CmdWish, CmdWishMenu, CmdXP, CmdExplore, CmdNoclipD, CmdNoclipU, CmdShowReachability, and CmdShowFPS commands, plus Wish Menu entries for QudTweaker's base-only appearance editor and the original allloved wish. QudTweaker does not replace the built-in command handlers. Restart after changing this option.
+      Loads key bindings for the game's existing CmdWish, CmdWishMenu, CmdXP, CmdExplore, CmdNoclipD, CmdNoclipU, and CmdShowFPS commands, plus Wish Menu entries for QudTweaker's base-only appearance editor and the original allloved wish. QudTweaker does not replace the built-in command handlers. Restart after changing this option.
     </helptext>
   </option>
 </options>

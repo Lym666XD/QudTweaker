@@ -45,6 +45,21 @@ namespace QudTweaker
                 typeof(GenericInventoryRestocker),
                 nameof(GenericInventoryRestocker.PerformStock),
                 new Type[] { typeof(bool), typeof(bool) }));
+            Require(missing, "GameObject.GetBlueprint", AccessTools.Method(
+                typeof(GameObject),
+                nameof(GameObject.GetBlueprint),
+                new Type[] { typeof(bool) }));
+            Require(missing, "GameObjectBlueprint.InheritsFrom", AccessTools.Method(
+                typeof(GameObjectBlueprint),
+                nameof(GameObjectBlueprint.InheritsFrom),
+                new Type[] { typeof(string) }));
+            Require(missing, "GameObject.IsHero", AccessTools.Method(
+                typeof(GameObject),
+                nameof(GameObject.IsHero),
+                new Type[0]));
+            Require(missing, "GameObject.HasProperName.get", AccessTools.PropertyGetter(
+                typeof(GameObject),
+                nameof(GameObject.HasProperName)));
             RequireField(missing, "GenericInventoryRestocker.RestockFrequency", AccessTools.Field(
                 typeof(GenericInventoryRestocker),
                 nameof(GenericInventoryRestocker.RestockFrequency)));
@@ -133,6 +148,21 @@ namespace QudTweaker
                     typeof(int).MakeByRefType(), typeof(int).MakeByRefType(), typeof(int).MakeByRefType()
                 }));
             Require(missing, "Body.UpdateBodyParts", AccessTools.Method(typeof(Body), nameof(Body.UpdateBodyParts), new Type[] { typeof(int) }));
+            Require(missing, "Body.RemovePart", AccessTools.Method(typeof(Body), nameof(Body.RemovePart), new Type[] { typeof(BodyPart), typeof(bool) }));
+            Require(missing, "BodyPart.Unimplant", AccessTools.Method(typeof(BodyPart), nameof(BodyPart.Unimplant), new Type[] { typeof(bool) }));
+            Require(missing, "BodyPart.UnequipPartAndChildren", AccessTools.Method(
+                typeof(BodyPart),
+                nameof(BodyPart.UnequipPartAndChildren),
+                new Type[] { typeof(bool), typeof(IInventory), typeof(bool) }));
+            Require(missing, "GameObject.ReceiveObject", AccessTools.Method(
+                typeof(GameObject),
+                nameof(GameObject.ReceiveObject),
+                new Type[] { typeof(GameObject), typeof(bool), typeof(string) }));
+            Require(missing, "Inventory.AddObject", AccessTools.Method(
+                typeof(Inventory),
+                nameof(Inventory.AddObject),
+                new Type[] { typeof(GameObject), typeof(GameObject), typeof(bool), typeof(bool), typeof(bool), typeof(IEvent) }));
+            Require(missing, "Brain.GetFeeling", AccessTools.Method(typeof(Brain), nameof(Brain.GetFeeling), new Type[] { typeof(GameObject) }));
             Require(missing, "XRLCore.PlayerTurn", AccessTools.Method(typeof(XRLCore), nameof(XRLCore.PlayerTurn), new Type[0]));
 
             if (missing.Count == 0)

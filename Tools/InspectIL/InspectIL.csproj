@@ -7,7 +7,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Reference Include="Trivial.Mono.Cecil">
-      <HintPath>/Users/lym666/Library/Application Support/Steam/steamapps/common/Caves of Qud/CoQ.app/Contents/Resources/Data/Managed/Trivial.Mono.Cecil.dll</HintPath>
+      <HintPath>$(QudManagedDir)\Trivial.Mono.Cecil.dll</HintPath>
     </Reference>
   </ItemGroup>
 </Project>

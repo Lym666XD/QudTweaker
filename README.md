@@ -12,18 +12,16 @@ QudTweaker 是一组模块化、默认关闭的 Caves of Qud 轻量修改 / 作�
 
 ## 当前状态
 
-用户已经在游戏内完成旧有功能的一轮冒烟测试，并确认包括 Merchant rare-pool bonus 在内的功能运行正常。
+用户已经在游戏内完成旧有功能的一轮冒烟测试，并确认包括 Merchant rare-pool bonus 和突变候选重抽在内的功能运行正常。
 
-当前源码现已包含：完整原版式 Head / Arm / Feet / Back / Face 身体与义体扩展、商人自动补货速度倍率、防永久 Stat Sap、Esper Hunter 遭遇倍率、带 UI 的突变候选重抽、base-only 外观编辑器，以及可选的固定豪华商人追加库存。这些新增功能都应视为待实机验证。
+当前 `0.8.0` 源码已通过独立静态编译。base-only 外观编辑器已经完整实现；固定豪华商人过滤、Argyve / Joppa convert 和平修复，以及身体槽减量回收是本版新增，仍需一次最新游戏加载验证。
 
-准确范围、实现边界、完整身体 / 义体矩阵和测试清单位于 [Docs/Research-and-Next-Steps.zh-CN.md](Docs/Research-and-Next-Steps.zh-CN.md)。
-
-外观功能的 base-only catalog、Render-only 写入、外部首次 baseline、恢复边界和完整测试矩阵位于 [Docs/Appearance-Roadmap.zh-CN.md](Docs/Appearance-Roadmap.zh-CN.md)。源码已经实现，但尚未编译或实机验证。
+准确范围、实现边界与仍需实机验证的清单位于 [Docs/Research-and-Next-Steps.zh-CN.md](Docs/Research-and-Next-Steps.zh-CN.md)。
 
 ## 启用与配置
 
 - `Enable QudTweaker gameplay changes` 是玩法总开关，默认 **No**；
-- 每个玩法功能也默认 **No**；
+- 主要玩法模块默认 **No**；Joppa 和平修复的从属选项默认 **Yes**，但只有玩法总开关开启时才生效；
 - 从属数值会保留，但只有对应功能开启时才生效；
 - 新角色属性、Hybrid、新商人库存和 Debug / Wish Menu XML 需要完全退出并重启游戏；
 - 运行时倍率、概率、商人 tier offset 和大部分规则开关无需重启。
@@ -44,7 +42,7 @@ Scrap + Junk 超过 100% 时按原比例归一化；Journal 独立计算。
 DataManager.LocalPath("QudTweaker/GlobalConfig.json")
 ```
 
-`ExtraCommonChance` 和 `ExtraRareChance` 必须是有限 `0–1` 小数。修改后运行 `qudtweaker:reload`。
+`ExtraCommonChance` 和 `ExtraRareChance` 必须是有限 `0–1` 小数；`PreferUsefulJournals` 也由该文件控制。JSON 中的 Journal / Scrap / Junk 三个概率只在游戏 Options 尚未准备完成时作为 fallback，正常游戏中由上方滑块覆盖。修改后运行 `qudtweaker:reload`。
 
 ## 当前功能
 
@@ -61,14 +59,14 @@ DataManager.LocalPath("QudTweaker/GlobalConfig.json")
 
 ### 物品、商人与掉落
 
-- 抑制玩家 Theft / Trespass 后果，并让成功取得的物品永久去除 Owner；
+- 抑制玩家 Theft / Trespass 后果，并让成功取得的物品永久去除 Owner；启用时还会追溯扫描当前背包、装备、义体和同 Owner 的嵌套内容；
 - 普通物品更多原版修饰槽，并允许遗物安装合法原版修饰；
 - 商人高级货 / 书籍倍率；
 - 独立商人原版稀有池奖励抽取，包含温和档与刻意失衡的 5/10 抽档；
-- 可选固定豪华追加库存：所有使用原版 `GenericInventoryRestocker` 的商人每轮固定得到完整 Artifact 7/8 精选包、额外强力原版物品和更多 Data Disk；Ichor merchant 另得到五种稀有液体各 5 容器；
+- 可选固定豪华追加库存：普通 Dromad、具名补货商人和程序生成传奇补货商人每轮得到完整 Artifact 7/8 精选包、额外强力原版物品和更多 Data Disk；普通无名专营商不再获得大包；所有 Ichor merchant 仍得到五种稀有液体各 5 容器；
 - 独立 `Merchant Tier table offset`：`0` 至 `+7`，只影响本次 Stock / Restock，最高 Tier 8；
 - 独立商人自动补货速度倍率：`1–10`，默认 5 天周期在 `×10` 时按 0.5 天判定，且不改保存的原周期；
-- Garbage journal / scrap / junk 独立概率；
+- Garbage journal / scrap / junk 独立概率，并将选中的 Scrap tier 限制后 `+1`，可优先实用 journal；
 - 拆解包含修饰 bits，并可提高普通 bit 回收概率；
 - 玩家击杀时额外普通 / 稀有原版掉落及 `0/+1/+2` tier 偏移。
 
@@ -78,18 +76,21 @@ DataManager.LocalPath("QudTweaker/GlobalConfig.json")
 - 可阻止原始玩家身体遭受未来的六项主属性永久 Stat Sap；原版命中、伤害、消息和弹窗保留；
 - Esper Hunter 正常区域遭遇概率倍率：`0–100%`，不改 Glimmer 或猎手强度；
 - 原版突变选择窗口可无限重抽候选，最终选定前不扣 MP；Irritable Genome 保持随机；
+- 可阻止 Argyve 与 Joppa 的 Mechanimist convert watervine farmer 互相敌对，不改变其他派系关系；
 - `qudtweaker:appearance` 打开 base-only 外观编辑器；包含 24 个 Calling/Caste、9 个原版 pregen，以及能证明本体来源时才开放的 humanoid catalog；
 - Wish Menu 中的一键全派系 Loved，调用原版 `allloved`；
 - 可选的游戏内建 Debug 快捷键；
 - 只读审计、配置重载和卸载报告命令。
 
-### Base-only 外观编辑器（待验证）
+### Base-only 外观编辑器
 
 - 使用搜索和原生分页选择 24 个 subtype、9 个 pregen 或 provenance 可证明的本体 humanoid 图标；Tier B humanoid 不能证明 base-only 时整组关闭；
 - 前景色和细节色只接受原版 solid color；pregen 可应用其原版背景色；不会修改角色实际 `Subtype`；
 - 只允许原始玩家身体，进入和提交时都会复核；Phased 状态、非 base 当前 baseline、无稳定 GameID 或不安全资源会拒绝修改；
 - 第一次 Apply 前按 GameID 原子保存唯一外部 baseline；精确恢复要求同一 GameID 且 Blueprint/Subtype 匹配，另提供只恢复当前原版 Subtype 图标的 reset；
 - 存档里只留下原版 `Render` 字段，不写入 QudTweaker 自定义存档类型。已选择的合法本体图标在卸载后仍可由原版读取。
+
+实现与静态编译已经完成；正式发布前仍建议在存档副本测试 Apply、Restore、Phased / body swap 拒绝路径，以及移除 Mod 后的保存往返。
 
 ## Merchant rare-pool bonus
 
@@ -113,9 +114,9 @@ DataManager.LocalPath("QudTweaker/GlobalConfig.json")
 
 `Enable fixed luxury merchant stock additions` 是一个默认 **No** 的独立总开关。它同时控制以下两组固定追加，不替换商人的任何原版库存，也不受 stock profile 倍率再次放大：
 
-### 所有 GenericInventoryRestocker 商人
+### 符合条件的补货商人
 
-目标为所有使用原版 `GenericInventoryRestocker` 的商人，而不再限于 `DromadTrader1` 至 `DromadTrader8`。每次首次 Stock 或后续 Restock 的整轮只固定追加一次：
+对象必须拥有原版 `GenericInventoryRestocker`，并满足 `DromadTrader || HasProperName || Hero > 0`。因此普通 Dromad、Argyve 等固定具名补货商人和程序生成传奇补货商人会获得大包；普通无名工匠、药商、书商等不会获得。每次首次 Stock 或后续 Restock 的整轮只固定追加一次：
 
 - Artifact 7/8 递归展开、去重并排除唯一 / 任务物后的 99 种原版物品，每种 1 件；
 - `DataDisk` 总数提高到 10 张；其具体 schematic 仍使用原版内部随机；
@@ -127,7 +128,7 @@ DataManager.LocalPath("QudTweaker/GlobalConfig.json")
 
 不加入 Hand-E-Nuke、Sultan relic、特殊面具或其他唯一 / 任务物。固定清单决定“出现什么和数量”，但 Data Disk、Ruin Recoiler、skillsoft 等原版动态物品仍由原版决定其内部结果。
 
-不使用 `GenericInventoryRestocker` 的静态商店或特殊交易来源不在此范围内。Ichor merchant 如果使用该原版补货部件，也会像其他商人一样得到上述 115 种、124 件固定包，并额外得到下方专属液体包。
+不使用 `GenericInventoryRestocker` 的静态商店或特殊交易来源不在此范围内。普通无名 Ichor merchant 不会得到上述 115 种、124 件大包，但仍会得到下方独立的专属液体包；具名或传奇 Ichor merchant 两组都得到。
 
 ### Ichor merchant
 
@@ -143,7 +144,9 @@ DataManager.LocalPath("QudTweaker/GlobalConfig.json")
 
 这里复用原版液体物品与原版容器，不用 C# 创建或灌装液体。开关切换需要完全退出并重启，已有库存不会立即重抽；关闭或卸载后未来补货恢复原版，已经生成或购买的原版物品仍可正常读取。
 
-## 待测试的永久身体 / 装备槽
+固定大包、极端 rare-pool 档、库存倍率和高速补货可叠加；过度组合会增加交易 UI 延迟、存档体积和补货耗时。
+
+## Experimental：可回收的身体 / 装备槽
 
 当前源码支持：
 
@@ -162,25 +165,27 @@ DataManager.LocalPath("QudTweaker/GlobalConfig.json")
 
 裸 `Hand` 可以持武器并参与攻击、肢解和再生，但原版义体没有单数 `Hand` slot，因此它不会增加任何义体位置，也不等价于 Multiple Arms 的完整 `Arm → Hand + Hands` 结构。
 
-全部动态原版 `BodyPart` 采用稳定 Manager 并执行“只补不删”：
+全部动态原版 `BodyPart` 采用稳定 Manager。保持该功能开启时，数量选项现在会双向同步：
 
-- 数量从 4 调回 1 不会删除已有部位；
-- 关闭功能或卸载 Mod 不会自动删除槽位或搬走装备；
+- 数量从 4 调回 1 时，只删除 3 个由 QudTweaker 标记的多余部位；
+- 删除前使用原版 API 卸下装备、移除跨槽引用，并把装备和义体放入玩家背包；
+- 先把所有数量调为 0，等待同步完成，再关闭功能，才会主动清理这些槽位；
+- 直接关闭功能或物理卸载 Mod 不会运行清理，已有原版 `BodyPart` 会留在存档；
 - 重装后会尝试重新识别，不应重复添加；
-- 在完整往返测试通过前，只应在可丢弃存档副本中测试。
+- 自动回收与完整卸载往返尚需实机验证，在此之前只应在存档副本中测试。
 
 ## 诊断与 Wish
 
 | 命令 | 作用 |
 |---|---|
 | `qudtweaker:reload` | 重载运行时 JSON 概率 |
-| `qudtweaker:audit` | 只读审计永久槽位和可能的自定义存档数据 |
+| `qudtweaker:audit` | 只读审计玩家、当前区域及部分嵌套库存中的永久槽位和可能的自定义存档数据；不是全世界扫描 |
 | `qudtweaker:uninstall` | 显示卸载摘要，不清理或删除任何永久结果 |
 | `qudtweaker:grant-hybrid` | 为已有角色一次性补足 Hybrid 交叉资源 |
 | `qudtweaker:appearance` | 打开 base-only 角色外观编辑器 |
 | `allloved` | 原版 Wish：把全部派系声望设为 2000 |
 
-启用 Debug bindings 后，`F10` / `Ctrl+W` 打开 Wish，`Shift+F10` 打开 Wish Menu。QudTweaker 只绑定游戏已有命令，不替换其 handler。
+Debug bindings 默认关闭。启用后：`F10` / `Ctrl+W` 打开 Wish，`Shift+F10` 打开 Wish Menu，`Ctrl+X` 增加 250,000 XP，`F7` 揭示整张地图，`Ctrl+PageUp/PageDown` noclip，`Ctrl+F3` 显示 FPS。XP 与地图揭示不会自动回滚。QudTweaker 只绑定游戏已有命令，不替换其 handler；冲突的 `Ctrl+R` reachability 绑定已移除。
 
 ## 持久化与卸载
 
@@ -189,7 +194,7 @@ DataManager.LocalPath("QudTweaker/GlobalConfig.json")
 - 已获得的 XP、属性、MP、license、journal 和派系声望保留；
 - 已生成的原版商品、掉落和 `Mod*` 保留；
 - 已去除的 `Physics.Owner` 不会恢复；
-- 已添加的动态原版 `BodyPart` 及槽内装备不会自动删除；
+- 未先把数量调为 0 的动态原版 `BodyPart` 及槽内装备不会因物理卸载自动删除；
 - 已应用的 base-only 外观继续作为原版 `Render` 字段保留；
 - 商人 tier offset、XP / 负重倍率、recoiler override 等未来计算恢复原版。
 
@@ -197,16 +202,19 @@ DataManager.LocalPath("QudTweaker/GlobalConfig.json")
 
 1. 完全退出游戏，复制目标存档；
 2. 在副本中运行 `qudtweaker:audit`，需要时再运行 `qudtweaker:uninstall`；
-3. 关闭 gameplay master、装载期 XML 和 Debug 选项；
-4. 完全退出并重启，在副本中确认角色、物品、义体和身体槽仍可显示；
-5. 再完全退出，移走 QudTweaker；
-6. 无 Mod 载入副本，检查移动、装备、战斗和保存；
-7. 如需重装测试，再载入无 Mod 保存过的副本，确认 BodyPart 没有重复。
+3. 如需清理扩展槽，保持 gameplay master 与身体扩展开启，把所有数量调为 0，返回游戏并确认装备和义体已进入背包；
+4. 再关闭 gameplay master、装载期 XML 和 Debug 选项；
+5. 完全退出并重启，在副本中确认角色、物品、义体和身体槽；
+6. 再完全退出，移走 QudTweaker；
+7. 无 Mod 载入副本，检查移动、装备、战斗和保存；
+8. 如需重装测试，再载入无 Mod 保存过的副本，确认 BodyPart 没有重复。
 
 不要在唯一长期存档上首次测试硬卸载，也不要手工编辑存档删除 BodyPart、突变、义体或物品部件。
 
-外部 `GlobalConfig.json`、日志、Hybrid grant 状态、`state/appearance-baselines.json` 及其空的 `.lock` 协调文件不属于游戏存档；保留它们不会造成无 Mod 缺类。删除 Appearance baseline 文件也不会损坏存档，但会失去精确恢复第一次修改前外观的能力。
+外部 `GlobalConfig.json`、日志、旧版 Hybrid grant 状态、`state/appearance-baselines.json` 及其空的 `.lock` 协调文件不属于游戏存档；保留它们不会造成无 Mod 缺类。新版 Hybrid 一次性标记使用玩家对象上的原版整数属性，与奖励在同一存档中保存；旧外部状态只用于迁移。删除 Appearance baseline 文件也不会损坏存档，但会失去精确恢复第一次修改前外观的能力。
 
 ## 隔离启动
 
 Apple Silicon 可使用 [Tools/launch-qudtweaker-only-rosetta.command](Tools/launch-qudtweaker-only-rosetta.command) 以 Rosetta / x86_64 启动只暴露 QudTweaker 的隔离配置。它不会修改正常的 `Local/ModSettings.json`；详情见 [Tools/README.zh-CN.md](Tools/README.zh-CN.md)。
+
+开发与审计协助：OpenAI Codex。Workshop 发布作者为 `lym666`。

@@ -115,6 +115,7 @@ namespace QudTweaker
             if (!QudTweakerFeatureGate.CanRun(QudTweakerOptions.PropertyCrimeEnabled))
             {
                 _lastEnabled = false;
+                _lastScannedOriginalBody = null;
                 return;
             }
 
@@ -155,6 +156,10 @@ namespace QudTweaker
                 OnGameLoaded();
             }
             _lastEnabled = enabled;
+            if (!enabled)
+            {
+                _lastScannedOriginalBody = null;
+            }
         }
 
         internal static void ClearAcquiredItem(GameObject item)
