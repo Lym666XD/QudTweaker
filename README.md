@@ -1,301 +1,193 @@
 # QudTweaker
 
-QudTweaker 是一组模块化、默认关闭的 Caves of Qud 轻量修改 / 作弊功能。稳定 Mod ID 为 `Lym_QudTweaker`。
+QudTweaker is a modular collection of opt-in cheats and quality-of-life tweaks for Caves of Qud. Its stable mod ID is `Lym_QudTweaker`; this release is version `0.8.0`.
 
-设计原则：
+> [!WARNING]
+> Some features have not been comprehensively tested across every item, body plan, quest state, game update, and mod combination. Back up your save before installing, updating, enabling experimental options, or removing QudTweaker. Test red-labelled item modifications, nonstandard cybernetics, body-part removal, Safe Respec, and NPC Rescue on a copy first.
 
-- 不增加自定义物品、词条、genotype 或义体类型；
-- 不把 QudTweaker 自定义 `IPart`、`Effect` 或 `GameSystem` 写进存档；
-- 永久结果只使用原版 XP、属性、物品、`Mod*`、突变、义体、journal、Reputation、`BodyPart` 和 `Render` 字段；
-- 运行时规则在关闭功能或卸载后恢复原版；
-- 已经获得的原版结果不会自动回滚。
+## Design and safety model
 
-## 当前状态
+- Gameplay features are disabled by default and can be enabled independently in **Options > Mod: QudTweaker**.
+- QudTweaker adds no custom item, modification, genotype, mutation, skill, or cybernetic blueprint.
+- Permanent outcomes use vanilla XP, stats, skill points, items, `Mod*` parts, mutations, cybernetics, journal entries, reputation, `BodyPart`, and `Render` data.
+- Runtime rule changes stop affecting future calculations when their option is disabled or the mod is removed. Results already produced by those rules are not automatically reversed.
+- The appearance editor keeps its optional restore baseline outside the save. NPC Rescue stores captured vanilla NPC objects in the game's own serialized object cache.
+- The source code and accompanying documentation are released under the [MIT License](LICENSE). Caves of Qud, its code, names, and assets remain the property of their respective owners.
 
-用户已经在游戏内完成旧有功能的一轮冒烟测试，并确认包括 Merchant rare-pool bonus 和突变候选重抽在内的功能运行正常。
+## Installation and first use
 
-当前 `0.8.0` 源码已通过独立静态编译。base-only 外观编辑器已经完整实现；固定豪华商人过滤、Argyve / Joppa convert 和平修复、身体槽减量回收、跨类型物品修饰、非标准义体位置、Safe Respec 与 NPC Rescue 是本版新增，仍需一次最新游戏加载验证。NPC Rescue 尤其应先在存档副本完成捕获、保存往返、精确恢复与第二次死亡测试。
+1. Install through Steam Workshop, or place this folder in Caves of Qud's offline `Mods` directory.
+2. Enable `QudTweaker` in the game's Mod Manager and accept the script-mod prompt.
+3. Restart the game, open **Options > Mod: QudTweaker**, and enable only the features you want.
+4. Fully restart after changing any option explicitly marked **restart required** below. Existing merchant inventory is never rerolled immediately.
 
-## 启用与配置
+The gameplay master switch does not control the optional debug bindings. Values under a disabled parent are retained, but do nothing until their parent is enabled.
 
-- `Enable QudTweaker gameplay changes` 是玩法总开关，默认 **No**；
-- 主要玩法模块默认 **No**；Joppa 和平修复的从属选项默认 **Yes**，但只有玩法总开关开启时才生效；
-- 从属数值会保留，但只有对应功能开启时才生效；
-- 新角色属性、Hybrid、新商人库存和 Debug / Wish Menu XML 需要完全退出并重启游戏；
-- 运行时倍率、概率、商人 tier offset 和大部分规则开关无需重启。
+## Options in exact in-game menu order
 
-Garbage Rifling 的三个独立概率直接位于游戏 Options，均为 `0–100%`、步长 `1%`：
+The following list deliberately matches `Options.xml` from top to bottom. Defaults and value ranges are included so the Workshop description and the in-game menu can be compared directly.
 
-| Slider | 默认值 |
-|---|---:|
-| Journal discovery | 20% |
-| Scrap | 40% |
-| Junk | 10% |
+1. **Enable QudTweaker gameplay changes** — Default: **No**; restart required. Master gate for all gameplay changes. Character-creation and merchant XML is selected while mods load, so restart after changing it. Debug bindings remain independent.
 
-Scrap + Junk 超过 100% 时按原比例归一化；Journal 独立计算。
+2. **Starting point budgets and native resources x2** — Default: **No**; restart required; new characters only. Mutated Humans receive 88 attribute points and 24 mutation points. True Kin receive 100 attribute points and 4 cybernetics license points. Existing characters are not altered.
 
-额外怪物掉落概率与 journal 偏好位于运行时文件：
+3. **Enable experience tweaks** — Default: **No**. Enables the next two XP settings for eligible player kills.
 
-```text
-DataManager.LocalPath("QudTweaker/GlobalConfig.json")
+4. **Experience multiplier** — Default: **2**; values: `0.25, 0.5, 1, 1.5, 2, 3, 5, 10`. Multiplies the XP awarded through the normal player XP path; `1` preserves the original amount.
+
+5. **Minimum XP for an otherwise zero-XP kill** — Default: **1**; values: `0, 1`. `1` guarantees at least 1 XP when an otherwise eligible player kill becomes zero only because of the normal level-difference calculation. `0` preserves that original result.
+
+6. **Enable carry-capacity multiplier** — Default: **No**. Enables the following player carry-capacity multiplier.
+
+7. **Carry-capacity multiplier** — Default: **5**; values: `1, 2, 3, 5, 10, 100`. Multiplies the original player's calculated maximum carry weight; `1` is vanilla.
+
+8. **Enable expanded item modifications** — Default: **No**. Enables the modification-count, cross-category, unsafe, and relic rules below. Turning it off restores future installation rules but does not remove modifications already installed on items.
+
+9. **Maximum item modifications** — Default: **5**; values: `3, 4, 5, 6, 8, 10, 12, 15, 20`. Raises the number of modifications a normal eligible item may carry. This does not by itself bypass category or modification-specific applicability checks.
+
+10. **Allow cross-category item modifications** — Default: **No**. Adds yellow `[cross-type]` targets when only the tinkering table's item category disagrees and the modification's own applicability check succeeds. These combinations are more plausible than red unsafe targets, but are still outside the vanilla table assignment.
+
+11. **Allow dangerous incompatible item modifications** — Default: **No**. Also shows red `[UNSAFE]` targets whose own applicability check fails. A second confirmation is required. These combinations may throw an exception, consume ingredients or bits without a useful result, do nothing, or leave a partially modified item.
+
+12. **Allow legal base-item modifications on relics** — Default: **Yes**, but inactive until expanded item modifications are enabled. Allows a relic to receive modifications legal for its vanilla base item. Relic capacity is the selected maximum minus 1 at relic tier 4-6 and minus 2 at tier 7+, with a minimum of 1.
+
+13. **Allow nonstandard cybernetic implant locations** — Default: **No**. Becoming Nooks also list intrinsic implant-capable body parts outside an implant's normal `Slots`. Yellow `[nonstandard]` locations are unusual; red `[DANGEROUS nonstandard]` locations can alter anatomy, resist removal, or occupy equipment slots and require confirmation. License cost, one-only rules, occupied non-removable slots, and intrinsic-body-part checks remain enforced.
+
+14. **Enable merchant stock expansion** — Default: **No**; restart required. Adds a vanilla-only high-tier goods and books package to general tier merchants and expands Bookbinder and Legendary Scribe stock. It does not replace the merchant's original inventory.
+
+15. **Merchant expansion stock profile** — Default: **3x**; values: `1x, 2x, 3x, 5x, 10x`; restart required. Selects one XML profile for QudTweaker's added goods and books. It does not multiply original food, ammunition, or low-tier stock.
+
+16. **Merchant rare-pool bonus** — Default: **Off**; values: `Off, 25%, 50%, 1, 2, 3, 5, 10`; restart required. Adds independent draws from each standard `TierNWares` table's matching vanilla rare Junk pool. `25%` and `50%` are one probabilistic draw; numeric values are guaranteed draw counts; `5` and `10` are intentionally extreme. Specialist stock tables are not modified.
+
+17. **Merchant Tier table offset** — Default: **0**; values: `0, +1, +2, +3, +4, +5, +6, +7`. Maps only the next stock or restock call's incoming `Tier1Wares`-`Tier8Wares` argument, capped at tier 8. It never edits the merchant's saved table list and does not reroll existing stock.
+
+18. **Merchant restock speed multiplier** — Default: **1**; slider: `1-10`. Accelerates automatic `GenericInventoryRestocker` cooldown checks. At `10`, a normal five-day interval is checked after half a day. Original saved frequency, same-zone rule, restock chance, and inventory filters remain unchanged.
+
+19. **Enable fixed luxury merchant stock additions** — Default: **No**; restart required. Each standard Dromad trader, named restocking merchant, and procedurally generated legendary restocking merchant receives a curated vanilla Artifact 7/8 and high-end package once per stock cycle. The current package contains 115 distinct item blueprints and 135 total items, including extra data disks, nectar tonics, and faction deeds. Ordinary unnamed specialist merchants do not receive the large package. Every Ichor merchant separately receives five containers each of cloning draught, neutron flux, brain brine, sunslag, and warm static. Stacking this with extreme stock profiles, rare-pool draws, and rapid restocking can make trade screens and restocks slow.
+
+20. **Enable disassembly recovery tweaks** — Default: **No**. Enables the following two disassembly settings for the original player.
+
+21. **Include installed-modification bits** — Default: **Yes**, but inactive until disassembly tweaks are enabled. Makes disassembly include the bit requirements of installed modifications in the recoverable bit calculation.
+
+22. **Ordinary per-bit recovery chance (%)** — Default: **100**; values: `50, 75, 100`. Raises the ordinary per-bit recovery chance while preserving the original tinkering event, bonuses, tool effects, and interruptions.
+
+23. **Disable property-crime consequences** — Default: **No**. Keeps the ownership warning, suppresses player-caused Theft and Trespass help broadcasts, and permanently clears `Physics.Owner` after a successfully acquired item is held. When first enabled it also scans the original player's carried equipment, inventory, cybernetics, and same-owner nested contents. Removed ownership is not restored later.
+
+24. **Keep Argyve and Joppa's Mechanimist convert peaceful** — Default: **Yes**, but inactive until the gameplay master is enabled. Prevents only Argyve and Joppa's watervine farmer/Mechanimist convert from considering each other hostile. It does not change global Joppa, Barathrumite, Mechanimist, or MechaSub faction relationships.
+
+25. **Allow recoilers with hostiles nearby** — Default: **No**. Bypasses only the original player's nearby-hostiles restriction in the standard recoiler teleport path. Charge, cooldown, destination, plane, normality, and all other restrictions still apply.
+
+26. **Prevent permanent Stat Sap attribute loss** — Default: **No**. Protects the original player body's Strength, Toughness, Agility, Intelligence, Ego, and Willpower from the final permanent `SapOnPenetration` base-value loss. The hit, damage, message, sound, interruption, hostility, and popup still occur. Life Sap and Hitpoints are unaffected.
+
+27. **Enable garbage-rifling probability tweaks** — Default: **No**. Enables the three live percentage sliders below, raises QudTweaker-selected Scrap tables by one constrained tier, and uses `PreferUsefulJournals` from the runtime config. If Scrap plus Junk exceeds 100%, both are proportionally normalized and the chance of nothing becomes zero.
+
+28. **Garbage journal discovery chance (%)** — Default: **20**; slider: `0-100`. Sets the independent Trash Divining journal probability for the next garbage-rifling attempt.
+
+29. **Garbage scrap chance (%)** — Default: **40**; slider: `0-100`. Sets the absolute Scavenger scrap probability before Scrap/Junk normalization.
+
+30. **Garbage junk chance (%)** — Default: **10**; slider: `0-100`. Sets the absolute Scavenger junk probability before normalization.
+
+31. **Enable higher mutation levels** — Default: **No**. Enables the absolute and character-level mutation cap controls below for ordinary mutations on the original player body.
+
+32. **Maximum ordinary mutation level** — Default: **20**; values: `10, 15, 20, 30, 50`. Replaces an ordinary mutation's vanilla absolute maximum of 10 with the selected maximum. Special mutations with a different original maximum are left alone.
+
+33. **Character-level mutation cap** — Default: **Relaxed**; values: `Vanilla, Relaxed, Disabled`. `Vanilla` preserves the normal level-based cap. `Relaxed` permits at least character level + 1. `Disabled` removes this secondary cap; the selected absolute maximum still applies.
+
+34. **Esper Hunter encounter chance multiplier (%)** — Default: **100**; slider: `0-100` in steps of 5. Multiplies normal zone-activation Esper Hunter encounter rolls. `0` suppresses future normal rolls; it does not alter Psychic Glimmer, hunter count or strength, existing hunters, wishes, or direct summoning abilities.
+
+35. **Enable mutation choice reroll** — Default: **No**. Adds reroll choices to the vanilla mutation-selection popup. A reroll advances the normal `RandomMutationBuy` seed but grants nothing and spends no mutation points; the final selection uses the original install and payment flow. Irritable Genome remains random.
+
+36. **Enable True Kin mutations and Mutant cybernetics** — Default: **No**; restart required for character-creation XML. New Mutated Humans receive 2 cybernetics license points; new True Kin receive 12 mutation points and access to the normal mutation categories. Runtime support lets Mutants use Becoming Nooks, lets True Kin use the mutation UI, and gives True Kin the normal level-up mutation point. For an existing character, use `qudtweaker:grant-hybrid` once to reach the appropriate starting baseline.
+
+37. **Enable extra monster loot** — Default: **No**. Eligible non-important, non-merchant creatures killed by the player can receive one extra common and one extra rare vanilla Junk-table drop. Chances come from `ExtraCommonChance` and `ExtraRareChance` in the runtime `GlobalConfig.json`; packaged defaults are 10% and 1%.
+
+38. **Extra monster loot Tier offset** — Default: **+1**; values: `0, +1, +2`. Offsets only QudTweaker's extra common and rare population-table draws, constrained to tiers 1-8.
+
+39. **Enable managed body and equipment slot expansions** — Default: **No**. Adds vanilla `BodyPart` instances marked as QudTweaker-managed. While this feature remains enabled, reducing a count removes only surplus managed parts and returns their equipment and cybernetics to inventory. Before disabling or uninstalling, set every count below to `0`, return to play, and verify cleanup; disabling or physically removing the mod alone leaves existing parts in the save.
+
+40. **Complete extra Head + Face groups** — Default: **0**; values: `0, 1`. Adds one biological Head with a child Face, providing two normal equipment and cybernetic locations with vanilla armor, dismemberment, and regeneration behavior.
+
+41. **Complete extra Arm pairs** — Default: **0**; values: `0, 1`. Adds two biological Arms, two child Hands, and one dependent plural Hands slot, providing three cybernetic locations. It does not grant the Multiple Arms mutation's special attack bonuses.
+
+42. **Extra Feet groups** — Default: **0**; values: `0, 1`. Adds one biological plural Feet part, providing one equipment and cybernetic location with the original mobility, armor, dismemberment, and regeneration behavior.
+
+43. **Extra implantable biological Back** — Default: **0**; values: `0, 1`. Adds one normal Animal, non-Extrinsic Back under the root body, providing both a Back equipment slot and a vanilla Back cybernetic location.
+
+44. **Extra implantable biological Face** — Default: **0**; values: `0, 1`. Adds one normal Animal, non-Extrinsic Face under an eligible Head, providing both a Face equipment slot and a vanilla Face cybernetic location. This is not the non-implantable two-faced `Extra Face` variant.
+
+45. **Extra Hand slots** — Default: **0**; values: `0, 1, 2, 3, 4`. Each added Hand is a real limb that can hold a weapon and participate in combat, dismemberment, and regeneration. Vanilla cybernetics do not target the singular Hand slot.
+
+46. **Extra Missile Weapon slots** — Default: **0**; values: `0, 1, 2, 3, 4`. Adds managed Missile Weapon equipment slots. The player must have a Hand-based body structure for these slots to be added.
+
+47. **Extra Floating Nearby slots** — Default: **0**; values: `0, 1, 2`. Adds managed Floating Nearby equipment slots.
+
+48. **Enable NPC Rescue safety net** — Default: **No**. On future deaths, preserves the exact original object for player-led companions, quest givers, named restocking merchants, and selected fixed named conversation NPCs. Death-time corpses and drops remain at the death site. Use `qudtweaker:npc-rescue` to recover preserved NPCs, locate or recall loaded living NPCs, attempt higher-risk corpse/graveyard recovery, or use a red fixed-blueprint fallback. Empty the Rescue Vault before uninstalling. Turning this option off stops new captures but keeps existing Vault entries.
+
+49. **Load QudTweaker built-in debug binds** — Default: **No**; restart required; independent of the gameplay master. Loads bindings for the game's existing Wish, Wish Menu, XP, Explore, noclip, and FPS commands, plus QudTweaker Wish Menu entries. QudTweaker does not replace the original command handlers.
+
+## Wish tools and debug bindings
+
+QudTweaker registers these wishes. The optional Wish Menu entries and key bindings are loaded only by option 49.
+
+| Wish | Function |
+|---|---|
+| `qudtweaker:appearance` | Opens the base-game-only player icon and color editor. It uses 24 Calling/Caste sources, 9 vanilla pregens, and a provenance-checked humanoid catalog; it changes only vanilla `Render` fields and can restore its saved baseline. |
+| `qudtweaker:safe-respec` | Previews and removes current vanilla skills, then permanently refunds their current catalog costs as SP. Skills currently supplied by recognized skillsofts, cybernetics, equipment, or cooking effects are protected where detectable. It does not track whether a permanent skill originally came from character creation, an NPC, a book, or another free source. |
+| `qudtweaker:npc-rescue` | Opens the layered NPC recovery menu and releases preserved original NPC objects from the Rescue Vault. Higher-risk reconstruction paths do not roll back quest steps, achievements, XP, reputation, crimes, or story branches. |
+| `qudtweaker:grant-hybrid` | Gives an existing eligible Mutant or True Kin the one-time Hybrid starting-resource baseline. |
+| `qudtweaker:reload` | Reloads JSON-only runtime settings such as extra loot chances and useful-journal preference. |
+| `qudtweaker:audit` | Performs a read-only audit of the player, current zone, selected nested inventory, managed body parts, Rescue Vault, and potential custom save data. It is not a whole-world scan. |
+| `qudtweaker:uninstall` | Displays an uninstall report. It does not delete or reverse permanent results. |
+| `allloved` | Vanilla wish exposed in the QudTweaker Wish Menu; sets all faction reputation to 2000. |
+
+Default debug bindings:
+
+| Keys | Vanilla command |
+|---|---|
+| `F10` or `Ctrl+W` | Wish |
+| `Shift+F10` | Wish Menu |
+| `Ctrl+X` | Gain 250,000 XP |
+| `F7` | Reveal the whole map |
+| `Ctrl+PageUp` / `Ctrl+PageDown` | Noclip up / down |
+| `Ctrl+F3` | Show FPS |
+
+XP and revealed map knowledge produced by those vanilla commands are permanent. Key conflicts can be changed in the normal key-mapping screen.
+
+## Runtime configuration
+
+The packaged `Config/GlobalConfig.json` supplies defaults that are copied to the QudTweaker runtime data location. The active file is resolved through `DataManager.LocalPath("QudTweaker/GlobalConfig.json")`.
+
+```json
+{
+  "SchemaVersion": 1,
+  "JournalChance": 0.2,
+  "ScrapChance": 0.4,
+  "JunkChance": 0.1,
+  "ExtraCommonChance": 0.1,
+  "ExtraRareChance": 0.01,
+  "PreferUsefulJournals": true
+}
 ```
 
-`ExtraCommonChance` 和 `ExtraRareChance` 必须是有限 `0–1` 小数；`PreferUsefulJournals` 也由该文件控制。JSON 中的 Journal / Scrap / Junk 三个概率只在游戏 Options 尚未准备完成时作为 fallback，正常游戏中由上方滑块覆盖。修改后运行 `qudtweaker:reload`。
+The three garbage chances normally come from live in-game sliders; their JSON values are fallbacks before Options is ready. Extra loot chances and `PreferUsefulJournals` remain JSON-only. All probabilities must be finite values from `0` through `1`. Run `qudtweaker:reload` after editing the runtime copy.
 
-## 当前功能
+## Persistence and uninstalling
 
-### 角色与成长
+Removing the mod restores vanilla rules for future calculations, but does not undo outcomes already written as vanilla data. Earned XP, stats, SP, mutation points, licenses, reputation, journals, generated goods, loot, item modifications, removed ownership, appearance changes, and Safe Respec results remain.
 
-- XP 倍率，以及符合条件的高等级差击杀至少获得 1 XP；
-- 玩家最大负重倍率；
-- 新 Mutated Human：88 StatPoints / 24 Mutation Points；
-- 新 True Kin：100 StatPoints / 4 Cybernetics License Points；
-- 更高普通突变等级；
-- True Kin 可获得突变，Mutant 可安装义体；
-- Hybrid 新角色交叉资源：Mutant 2 license、True Kin 12 MP；
-- 老存档可用 `qudtweaker:grant-hybrid` 一次性补足交叉资源。
+For the safest removal:
 
-### 物品、商人与掉落
+1. Fully exit the game and copy the target save.
+2. Load the copy and run `qudtweaker:audit`.
+3. Run `qudtweaker:npc-rescue`, restore every Vault NPC you want to keep, and confirm the Vault is empty.
+4. Keep the gameplay master and managed body expansion enabled, set all eight body/equipment counts to `0`, return to play, and verify that equipment and implants reached inventory.
+5. Disable gameplay and debug options, fully restart, and verify the copied save.
+6. Exit again, remove QudTweaker, and test saving and loading the copy without the mod before touching the original save.
 
-- 抑制玩家 Theft / Trespass 后果，并让成功取得的物品永久去除 Owner；启用时还会追溯扫描当前背包、装备、义体和同 Owner 的嵌套内容；
-- 普通物品的原版修饰上限可调至 20，并允许遗物安装合法原版修饰；可选显示黄色跨类型目标与红色高风险目标；
-- 商人高级货 / 书籍倍率；
-- 独立商人原版稀有池奖励抽取，包含温和档与刻意失衡的 5/10 抽档；
-- 可选固定豪华追加库存：普通 Dromad、具名补货商人和程序生成传奇补货商人每轮得到完整 Artifact 7/8 精选包、额外强力原版物品和更多 Data Disk；普通无名专营商不再获得大包；所有 Ichor merchant 仍得到五种稀有液体各 5 容器；
-- 独立 `Merchant Tier table offset`：`0` 至 `+7`，只影响本次 Stock / Restock，最高 Tier 8；
-- 独立商人自动补货速度倍率：`1–10`，默认 5 天周期在 `×10` 时按 0.5 天判定，且不改保存的原周期；
-- Garbage journal / scrap / junk 独立概率，并将选中的 Scrap tier 限制后 `+1`，可优先实用 journal；
-- 拆解包含修饰 bits，并可提高普通 bit 回收概率；
-- 玩家击杀时额外普通 / 稀有原版掉落及 `0/+1/+2` tier 偏移。
+Do not manually edit a save to remove body parts, mutations, cybernetics, item parts, or cached NPC objects.
 
-### 物品修饰开放等级
+## License and credits
 
-`Maximum item modifications` 可选 `3/4/5/6/8/10/12/15/20`。数量上限与类型限制分开控制；开启红色高风险档也包含黄色跨类型档。
+Copyright (c) 2026 `lym666`. QudTweaker is licensed under the [MIT License](LICENSE).
 
-| 等级 | 判定 | 工匠目标列表 | 安装前确认 | 主要风险 |
-|---|---|---|---|---|
-| 原版兼容 | 原版类别表允许，且修饰自己的适用性检查通过 | 原样显示 | 无新增确认 | 原版行为 |
-| 黄色跨类型 | 只有类别表不匹配，但修饰自己的适用性检查通过 | 黄色 `[cross-type]` | 无新增确认 | 通常能运行，但原版没有保证这种组合 |
-| 红色高风险 | 物品已理解、没有同名修饰、原版 `CanBeModded` 允许，但修饰自己的适用性检查失败 | 红色 `[UNSAFE]` | 必须二次确认 | 可能报错、消耗材料或 bits 后无效果，或留下部分修改状态 |
-| 仍然禁止 | 重复修饰、物品未理解、`CanBeModded` 拒绝，或不是游戏本体程序集中的 `Mod*` 部件 | 不显示 | 不可安装 | 防止明显损坏与把其他 Mod 的未知部件错误注入物品 |
-
-已知应按红色处理的典型组合：
-
-| 修饰 | 原版实现依赖 | 越界示例 | 可能结果 |
-|---|---|---|---|
-| high-capacity / metered | `EnergyCell` | 安装到帽子 | 空引用报错或无有效容量行为 |
-| scoped | `MissileWeapon` | 安装到近战武器、护甲或帽子 | 空引用报错或效果无效 |
-| radio-powered 等会补充部件的修饰 | 特定对象结构与事件 | 安装到无关装备 | 可能添加意外部件、行为异常或部分完成 |
-
-黄色档默认关闭；红色档也默认关闭。关闭选项只恢复未来安装规则，已经装上的原版 `Mod*` 部件仍留在物品上。
-
-完整的本体 59 个 modification 清单、51 个可工匠安装项目的 XML `Tables`、`ModificationApplicable` 条件、跨装备范围和强制安装风险，见 [`Modification-Compatibility.zh-CN.md`](Modification-Compatibility.zh-CN.md)。
-
-### 非标准义体位置
-
-`Allow nonstandard cybernetic implant locations` 默认关闭。开启后，Becoming Nook 会在义体原始 `Slots` 之外追加玩家身上仍可接受义体的内在身体部位：
-
-| 位置等级 | Becoming Nook 标记 | 安装前确认 | 说明 |
-|---|---|---|---|
-| 原版位置 | 无新增标记 | 原版流程 | 义体声明的正常 `Slots` |
-| 普通非标准位置 | 黄色 `[nonstandard]` | 无新增确认 | 义体通常按“已安装”工作，但依赖具体部位类型的效果仍可能不生效 |
-| 危险非标准位置 | 红色 `[DANGEROUS nonstandard]` | 必须二次确认 | 会改变身体结构、不可正常拆除或占用装备槽；装错位置可能删除 / 替换意外肢体或卡住装备槽 |
-| 仍然禁止 | 不显示 | 不可安装 | Extrinsic / 非义体类别部位、已有不可拆义体的位置，以及原版 license、one-only 等限制仍保留 |
-
-该功能不改写义体蓝图的 `Slots`。安装后的对象仍是原版义体；运行时补充“实际已植入即视为正确装备”的判断，以便不依赖特定部位类型的通用效果继续工作。关闭该选项不会自动卸下已经越界安装的义体；Becoming Nook 的原版拆除页仍会按实际身体部位列出可拆义体，但依赖上述运行时判断的效果会恢复原版判定。少数义体明确读取部位类型，或会重写身体结构，因此红色组合只建议在存档副本测试。
-
-### 便利与调试
-
-- 附近有敌人时仍可使用普通、植入式和 tethered recoiler；
-- 可阻止原始玩家身体遭受未来的六项主属性永久 Stat Sap；原版命中、伤害、消息和弹窗保留；
-- Esper Hunter 正常区域遭遇概率倍率：`0–100%`，不改 Glimmer 或猎手强度；
-- 原版突变选择窗口可无限重抽候选，最终选定前不扣 MP；Irritable Genome 保持随机；
-- 可阻止 Argyve 与 Joppa 的 Mechanimist convert watervine farmer 互相敌对，不改变其他派系关系；
-- `qudtweaker:appearance` 打开 base-only 外观编辑器；包含 24 个 Calling/Caste、9 个原版 pregen，以及能证明本体来源时才开放的 humanoid catalog；
-- `qudtweaker:safe-respec` 预览并移除当前本体技能、按当前 Cost 永久增加 SP；不追踪 NPC、出生或训练书来源；
-- `qudtweaker:npc-rescue` 分层找回重要 NPC：未来死亡原对象 Vault、活体定位 / 召回、当前内存墓地、尸体证据重建与固定蓝图红色兜底；
-- Wish Menu 中的一键全派系 Loved，调用原版 `allloved`；
-- 可选的游戏内建 Debug 快捷键；
-- 只读审计、配置重载和卸载报告命令。
-
-### Base-only 外观编辑器
-
-- 使用搜索和原生分页选择 24 个 subtype、9 个 pregen 或 provenance 可证明的本体 humanoid 图标；Tier B humanoid 不能证明 base-only 时整组关闭；
-- 前景色和细节色只接受原版 solid color；pregen 可应用其原版背景色；不会修改角色实际 `Subtype`；
-- 只允许原始玩家身体，进入和提交时都会复核；Phased 状态、非 base 当前 baseline、无稳定 GameID 或不安全资源会拒绝修改；
-- 第一次 Apply 前按 GameID 原子保存唯一外部 baseline；精确恢复要求同一 GameID 且 Blueprint/Subtype 匹配，另提供只恢复当前原版 Subtype 图标的 reset；
-- 存档里只留下原版 `Render` 字段，不写入 QudTweaker 自定义存档类型。已选择的合法本体图标在卸载后仍可由原版读取。
-
-实现与静态编译已经完成；正式发布前仍建议在存档副本测试 Apply、Restore、Phased / body swap 拒绝路径，以及移除 Mod 后的保存往返。
-
-### Safe Respec
-
-`qudtweaker:safe-respec` 是明确的作弊型技能洗点。确认页会先显示技能树、power、Cost 0 项、预计 SP、当前外部保护项和未知跳过项；执行时先移除 power，再移除技能树，并且只为原版 `RemoveSkill` 后确认已经消失的 Class 退款。
-
-- NPC、出生、训练书和其他免费 / 永久来源不作区分，全部按当前 `Skills.xml` Cost 兑换；
-- 退款永久加入 `SP.BaseValue`，不会为了免费技能把历史 `SP.Penalty` 降成负数；
-- 当前 skillsoft、communications interlock、`SkillOnEquip` 装备和可识别烹饪临时技能保留且退款 0；卸下提供者后可再次运行；
-- 为避免原版移除技能树时递归删除 Cost 0 子项，受外部保护的 Cost 0 power 与其父树会一起临时保护；这不是 `Prereq` 来源追踪；
-- 未知 Mod 技能、重复运行时 Part、同 Class 不同 Cost 的歧义条目保留且退款 0；
-- 不回滚 Tinker 配方、Sifrah insight、历史声望、训练书状态或其他一次性副产物；
-- 不写来源账本、玩家属性、外部状态文件或 QudTweaker 自定义存档类型。
-
-Debug binds 开启时，Wish Menu 也会显示 Safe Respec。建议第一次仍在存档副本实测装备、义体和烹饪重叠情形。
-
-### NPC Rescue / Recovery
-
-`Enable NPC Rescue safety net` 默认关闭，并同时受玩法总开关控制。开启后，重要 NPC 真正死亡且原版 / 其他 Mod 没有先取消销毁时，QudTweaker 会在 `BeforeDestroyObjectEvent` 最后阶段把**已经完成尸体与掉落流程、尚未最终销毁的原对象**移入原版会随存档序列化的 `ZoneManager.CachedObjects`。不附加自定义 Part / Effect / GameSystem，也不建立外部 NPC 账本。
-
-自动保存范围刻意保持严格：
-
-- 当前由玩家带领的同伴，包括程序生成同伴；
-- 带 `QuestGiver` tag/property 的任务发布者，包括以固定职称而不是 proper name 显示的唯一任务 NPC；
-- 有 proper name 的 `GenericInventoryRestocker` 商人；
-- proper-name 固定蓝图，且同时有 `ConversationScript` 与 `ExcludeFromDynamicEncounters`；
-- 玩家、temporary / fugue / replica、普通无名 NPC 和无关传奇敌人不进入 Vault。
-
-`qudtweaker:npc-rescue` 即使安全网后来关闭也可打开，以便释放已有 Vault 对象。菜单按风险分层：
-
-| 颜色 | 来源 | 行为与边界 |
-|---|---|---|
-| 绿色 | Rescue Vault | 取回同一个原对象，保留 ID、名字、动态属性、对话与大部分运行时状态；这是推荐路径 |
-| 青色 | Living locate / recall | 只定位或移动已加载 / 内存缓存区中的现有对象，不生成副本，不消除敌意 |
-| 黄色 | 当前内存 Graveyard | 取回已经完成原版 Destroy 的原对象；墓地不随存档保存，风险高于 Vault |
-| 黄 / 红 | 尸体证据 | 按 `SourceBlueprint` 创建新对象，有 `SourceID` 时尽力复用；固定蓝图为黄，程序生成对象为红 |
-| 红色 | 固定 NPC 蓝图 | 无死亡证据的新对象兜底；看不到磁盘中未加载区域，可能产生第二个 NPC，必须两次确认 |
-
-恢复前会扫描活对象、Vault 与当前内存墓地的同 ID / 固定蓝图重复；`GameUnique` 只在状态仍与目标一致或明确标记 `Dead` 时事务性恢复，冲突会拒绝覆盖，`Triggered` 会复位以允许第二次死亡再次登记。尸体 / 蓝图创建会暂时中和已经验证的 `GameUnique` 死亡状态，创建后绑定新 ID；失败则恢复原状态。
-
-死亡时已经掉落的装备、货物和尸体留在原地，精确恢复不会复制一套。尸体 / 蓝图路径是新对象，默认装备、任务物品和商人库存仍可能复制；尸体不会被消耗。任何路径都不回滚 quest step、成就、击杀 XP、声望、犯罪或剧情分支，需要时从菜单单独打开原版 `questdebug`。
-
-活体搜索不强制 thaw 全世界：搜索不到只能说明对象不在当前加载 / 内存缓存区，不能证明已经死亡。关闭安全网只停止未来捕获，不会删除现有 Vault 条目。**物理卸载 QudTweaker 前，先用该菜单恢复所有想保留的 Vault NPC；否则原版仍能反序列化这些原版对象，但没有此菜单把带前缀的缓存对象释放回地图。**
-
-第一版已完成静态编译，仍需在存档副本实测 Argyve、Tam、随机任务 NPC、玩家同伴、保存 / 重载往返、掉落不复制、`GameUnique` 二次死亡、Graveyard 抢救和所有失败回滚路径。完整调查、逆向依据与测试矩阵见 [`NPC-Rescue-Research.zh-CN.md`](NPC-Rescue-Research.zh-CN.md)。
-
-## Merchant rare-pool bonus
-
-该选项使用纯 XML additive merge，分别给 `Tier1Wares` 至 `Tier8Wares` 增加对应的原版 `Junk 1R` 至 `Junk 8R` 抽取。它不复制原版物品表，也不修改商人保存的 restocker Table。
-
-| 选项 | 每次标准 Tier 商人 Stock / Restock 的额外结果 |
-|---|---|
-| `Off` | 原版，不增加 |
-| `25%` | 25% 概率额外抽 1 次对应 Tier 的 R 池 |
-| `50%` | 50% 概率额外抽 1 次 |
-| `1 / 2 / 3` | 保证额外抽取对应次数 |
-| `5 / 10` | 刻意提供的强力、不平衡档 |
-
-它与 Merchant expansion stock profile 和 Tier offset 完全独立。例如 Tier 4 商人使用 `+1` offset 后实际生成 `Tier5Wares`，rare bonus 也会随之抽 `Junk 5R`。
-
-`Junk NR` 是原版稀有混合池，仍可能产出现金、rare scrap 或普通 missile，并不保证每次都是稀有护甲或神器。该选项只覆盖使用标准 `TierNWares` 的商人，不修改 Bookbinder、Tinker、Apothecary 等专业库存表。
-
-选项默认 `Off`，推荐温和值为 `50%`；更改后需要完全退出并重启。现有库存不会立即重抽，关闭或卸载后未来补货恢复原版，已经生成的商品均为原版对象。
-
-## Fixed luxury merchant stock additions
-
-`Enable fixed luxury merchant stock additions` 是一个默认 **No** 的独立总开关。它同时控制以下两组固定追加，不替换商人的任何原版库存，也不受 stock profile 倍率再次放大：
-
-### 符合条件的补货商人
-
-对象必须拥有原版 `GenericInventoryRestocker`，并满足 `DromadTrader || HasProperName || Hero > 0`。因此普通 Dromad、Argyve 等固定具名补货商人和程序生成传奇补货商人会获得大包；普通无名工匠、药商、书商等不会获得。每次首次 Stock 或后续 Restock 的整轮只固定追加一次：
-
-- Artifact 7/8 递归展开、去重并排除唯一 / 任务物后的 99 种原版物品，每种 1 件；
-- `DataDisk` 总数提高到 10 张；其具体 schematic 仍使用原版内部随机；
-- 以下强力原版物品各 1 件：`Metamorphic Polygel`、`NectarTonic`、`Small Sphere of Negative Weight`、`Hoversled`、`Programmable Recoiler`、`Phase Cannon`、`Spaser Rifle`、`Linear Cannon`、`Space Inverter`、`Zetachrome Lune`、`Zetachrome Apex`、`Zetachrome Gloves`、`Zetachrome Pumps`、`Dream Rondure`、`UbernostrumTonic`；
-- 一张可选择已知派系的原版 `FactionDeed`；
-- `Portable Wall` 与 `Spiral Borer` 已包含在 99 种清单内，不重复追加。
-
-合计为 115 种、124 件固定商品：99 种主清单加 15 种强力补充和 1 张 `FactionDeed`；其中 `DataDisk` 由 1 件提高到 10 件。
-
-不加入 Hand-E-Nuke、Sultan relic、特殊面具或其他唯一 / 任务物。固定清单决定“出现什么和数量”，但 Data Disk、Ruin Recoiler、skillsoft 等原版动态物品仍由原版决定其内部结果。
-
-不使用 `GenericInventoryRestocker` 的静态商店或特殊交易来源不在此范围内。普通无名 Ichor merchant 不会得到上述 115 种、124 件大包，但仍会得到下方独立的专属液体包；具名或传奇 Ichor merchant 两组都得到。
-
-### Ichor merchant
-
-只给原版 Ichor merchant 额外固定追加五种稀有液体各 5 容器，共 25 件；其他商人不会得到这组液体：
-
-| 液体 | 原版容器 | 数量 |
-|---|---|---:|
-| cloning draught | waterskin | 5 |
-| neutron flux | phial | 5 |
-| brain brine | phial | 5 |
-| sunslag | phial | 5 |
-| warm static | Entropy Cyst | 5 |
-
-这里复用原版液体物品与原版容器，不用 C# 创建或灌装液体。开关切换需要完全退出并重启，已有库存不会立即重抽；关闭或卸载后未来补货恢复原版，已经生成或购买的原版物品仍可正常读取。
-
-固定大包、极端 rare-pool 档、库存倍率和高速补货可叠加；过度组合会增加交易 UI 延迟、存档体积和补货耗时。
-
-## Experimental：可回收的身体 / 装备槽
-
-当前源码支持：
-
-| 类型 | 可选额外数量 | 新增义体位 |
-|---|---:|---:|
-| 完整 `Head → Face` 组 | 0–1 | +2 |
-| 完整 `2 Arm → 2 Hand + Hands` 手臂对 | 0–1 | +3 |
-| 复数 `Feet` 组 | 0–1 | +1 |
-| 生物可植入 `Back` | 0–1 | +1 |
-| 生物可植入 `Face` | 0–1 | +1 |
-| 裸 `Hand` | 0–4 | 0 |
-| `Missile Weapon` | 0–4 | 0 |
-| `Floating Nearby` | 0–2 | 0 |
-
-标准 Humanoid 原有 8 个义体位；五组完整生物结构全部开启后增加 8 个，总计 16 个。额外 Face 使用普通 Animal、非 Extrinsic `Face`，不是原版不可植入的 `two-faced Extra Face`。
-
-裸 `Hand` 可以持武器并参与攻击、肢解和再生，但原版义体没有单数 `Hand` slot，因此它不会增加任何义体位置，也不等价于 Multiple Arms 的完整 `Arm → Hand + Hands` 结构。
-
-全部动态原版 `BodyPart` 采用稳定 Manager。保持该功能开启时，数量选项现在会双向同步：
-
-- 数量从 4 调回 1 时，只删除 3 个由 QudTweaker 标记的多余部位；
-- 删除前使用原版 API 卸下装备、移除跨槽引用，并把装备和义体放入玩家背包；
-- 先把所有数量调为 0，等待同步完成，再关闭功能，才会主动清理这些槽位；
-- 直接关闭功能或物理卸载 Mod 不会运行清理，已有原版 `BodyPart` 会留在存档；
-- 重装后会尝试重新识别，不应重复添加；
-- 自动回收与完整卸载往返尚需实机验证，在此之前只应在存档副本中测试。
-
-## 诊断与 Wish
-
-| 命令 | 作用 |
-|---|---|
-| `qudtweaker:reload` | 重载运行时 JSON 概率 |
-| `qudtweaker:audit` | 只读审计玩家、当前区域及部分嵌套库存中的永久槽位和可能的自定义存档数据；不是全世界扫描 |
-| `qudtweaker:uninstall` | 显示卸载摘要，不清理或删除任何永久结果 |
-| `qudtweaker:grant-hybrid` | 为已有角色一次性补足 Hybrid 交叉资源 |
-| `qudtweaker:appearance` | 打开 base-only 角色外观编辑器 |
-| `qudtweaker:safe-respec` | 预览并执行轻量技能洗点，按当前 Cost 增加 SP |
-| `qudtweaker:npc-rescue` | 打开分层 NPC 恢复菜单，并可释放已保存的原对象 Vault |
-| `allloved` | 原版 Wish：把全部派系声望设为 2000 |
-
-Debug bindings 默认关闭。启用后：`F10` / `Ctrl+W` 打开 Wish，`Shift+F10` 打开 Wish Menu，`Ctrl+X` 增加 250,000 XP，`F7` 揭示整张地图，`Ctrl+PageUp/PageDown` noclip，`Ctrl+F3` 显示 FPS。XP 与地图揭示不会自动回滚。QudTweaker 只绑定游戏已有命令，不替换其 handler；冲突的 `Ctrl+R` reachability 绑定已移除。
-
-## 持久化与卸载
-
-硬卸载后可以恢复原版规则，但不会撤销已经取得的结果。例如：
-
-- 已获得的 XP、属性、MP、license、journal 和派系声望保留；
-- 已生成的原版商品、掉落和 `Mod*` 保留；
-- 已去除的 `Physics.Owner` 不会恢复；
-- 未先把数量调为 0 的动态原版 `BodyPart` 及槽内装备不会因物理卸载自动删除；
-- 已应用的 base-only 外观继续作为原版 `Render` 字段保留；
-- Safe Respec 已移除的技能与增加的原版 SP 不会因卸载自动恢复；它不留下来源账本；
-- NPC Rescue Vault 使用原版 `CachedObjects` 保存完整原版 NPC；未释放条目在无 Mod 时仍可读取但不可见，卸载前应先恢复想保留的 NPC；
-- 商人 tier offset、XP / 负重倍率、recoiler override 等未来计算恢复原版。
-
-首次硬卸载步骤：
-
-1. 完全退出游戏，复制目标存档；
-2. 在副本中运行 `qudtweaker:audit`，需要时再运行 `qudtweaker:uninstall`；
-3. 运行 `qudtweaker:npc-rescue`，恢复所有想保留的 Rescue Vault NPC；确认 Vault 计数为 0；
-4. 如需清理扩展槽，保持 gameplay master 与身体扩展开启，把所有数量调为 0，返回游戏并确认装备和义体已进入背包；
-5. 再关闭 gameplay master、装载期 XML 和 Debug 选项；
-6. 完全退出并重启，在副本中确认角色、NPC、物品、义体和身体槽；
-7. 再完全退出，移走 QudTweaker；
-8. 无 Mod 载入副本，检查移动、NPC、装备、战斗和保存；
-9. 如需重装测试，再载入无 Mod 保存过的副本，确认 BodyPart 没有重复。
-
-不要在唯一长期存档上首次测试硬卸载，也不要手工编辑存档删除 BodyPart、突变、义体或物品部件。
-
-外部 `GlobalConfig.json`、日志、旧版 Hybrid grant 状态、`state/appearance-baselines.json` 及其空的 `.lock` 协调文件不属于游戏存档；保留它们不会造成无 Mod 缺类。新版 Hybrid 一次性标记使用玩家对象上的原版整数属性，与奖励在同一存档中保存；旧外部状态只用于迁移。删除 Appearance baseline 文件也不会损坏存档，但会失去精确恢复第一次修改前外观的能力。
-
-开发与审计协助：OpenAI Codex。Workshop 发布作者为 `lym666`。
+Development and audit assistance: OpenAI Codex. Steam Workshop publisher: `lym666`.

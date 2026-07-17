@@ -1,7 +1,7 @@
 {
   "id": "Lym_QudTweaker",
-  "title": "QudTweaker",
-  "description": "Modular, opt-in Caves of Qud tweaks using vanilla objects and serialized data, with safe respec, layered NPC recovery, a base-only Render appearance editor, and optional debug binds.",
+  "title": "{{M|QudTweaker}}",
+  "description": "Modular, opt-in cheats and quality-of-life tweaks. Some features are experimental; back up your save before use.",
   "version": "0.8.0",
   "author": "lym666",
   "tags": "Cheat,Debug,QoL,Script,XML",

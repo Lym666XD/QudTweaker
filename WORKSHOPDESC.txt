@@ -1,0 +1,79 @@
+[h1]QudTweaker 0.8.0[/h1]
+
+QudTweaker is a modular collection of opt-in cheats and quality-of-life tweaks. Gameplay features are disabled by default, use vanilla objects and save data, and can be configured independently under Options > Mod: QudTweaker.
+
+[h2]Back up your save[/h2]
+
+[b]Some features have not been comprehensively tested across every item, body plan, quest state, game update, and mod combination.[/b] Back up your save before installing, updating, enabling experimental options, or removing the mod. Test red unsafe item modifications, nonstandard cybernetics, body-part removal, Safe Respec, and NPC Rescue on a copy first.
+
+[h2]Options in exact in-game order[/h2]
+
+[olist]
+[*][b]Enable QudTweaker gameplay changes[/b] — Master gameplay gate; default Off; restart required.
+[*][b]Starting point budgets and native resources x2[/b] — New Mutants get 88 AP/24 MP; new True Kin get 100 AP/4 license points; restart required.
+[*][b]Enable experience tweaks[/b] — Enables the two XP controls below.
+[*][b]Experience multiplier[/b] — Choose 0.25x-10x; default 2x.
+[*][b]Minimum XP for an otherwise zero-XP kill[/b] — Optionally guarantee 1 XP for an eligible kill.
+[*][b]Enable carry-capacity multiplier[/b] — Enables the carry control below.
+[*][b]Carry-capacity multiplier[/b] — Choose 1x-100x; default 5x.
+[*][b]Enable expanded item modifications[/b] — Enables count, cross-category, unsafe, and relic rules.
+[*][b]Maximum item modifications[/b] — Choose 3-20; default 5.
+[*][b]Allow cross-category item modifications[/b] — Shows yellow targets when the mod itself says it can apply.
+[*][b]Allow dangerous incompatible item modifications[/b] — Shows red targets that fail their own check; confirmation required; may error or waste resources.
+[*][b]Allow legal base-item modifications on relics[/b] — Lets relics use legal base-item mods with tier-adjusted capacity; subordinate default On.
+[*][b]Allow nonstandard cybernetic implant locations[/b] — Adds yellow/red off-slot locations while retaining license and one-only rules.
+[*][b]Enable merchant stock expansion[/b] — Adds high-tier vanilla goods and books; restart required.
+[*][b]Merchant expansion stock profile[/b] — Multiplies only added stock from 1x-10x; default 3x; restart required.
+[*][b]Merchant rare-pool bonus[/b] — Adds 25%/50% or 1-10 extra vanilla rare-pool draws; restart required.
+[*][b]Merchant Tier table offset[/b] — Offsets the next stock/restock table by +0 to +7, capped at tier 8.
+[*][b]Merchant restock speed multiplier[/b] — Speeds automatic restock checks from 1x-10x without rewriting saved frequency.
+[*][b]Enable fixed luxury merchant stock additions[/b] — Adds a large Artifact 7/8 package to Dromads, named restockers, and legendary restockers; all Ichor merchants get rare liquids; restart required.
+[*][b]Enable disassembly recovery tweaks[/b] — Enables the two recovery controls below.
+[*][b]Include installed-modification bits[/b] — Includes installed mods in recoverable bit calculations; subordinate default On.
+[*][b]Ordinary per-bit recovery chance (%)[/b] — Choose 50%, 75%, or 100%; default 100%.
+[*][b]Disable property-crime consequences[/b] — Suppresses player Theft/Trespass broadcasts and permanently clears ownership from acquired items.
+[*][b]Keep Argyve and Joppa's Mechanimist convert peaceful[/b] — Fixes only this pair's hostility; subordinate default On.
+[*][b]Allow recoilers with hostiles nearby[/b] — Bypasses only the nearby-hostiles check.
+[*][b]Prevent permanent Stat Sap attribute loss[/b] — Protects the original player's six main attributes while preserving the hit and damage.
+[*][b]Enable garbage-rifling probability tweaks[/b] — Enables live journal/scrap/junk odds, +1 constrained Scrap tier, and useful-journal preference.
+[*][b]Garbage journal discovery chance (%)[/b] — 0-100%; default 20%.
+[*][b]Garbage scrap chance (%)[/b] — 0-100%; default 40%.
+[*][b]Garbage junk chance (%)[/b] — 0-100%; default 10%; Scrap+Junk above 100% is normalized.
+[*][b]Enable higher mutation levels[/b] — Enables the two mutation cap controls below.
+[*][b]Maximum ordinary mutation level[/b] — Choose 10, 15, 20, 30, or 50; default 20.
+[*][b]Character-level mutation cap[/b] — Vanilla, Relaxed (at least level+1), or Disabled; default Relaxed.
+[*][b]Esper Hunter encounter chance multiplier (%)[/b] — 0-100% for future normal zone-activation rolls; default 100%.
+[*][b]Enable mutation choice reroll[/b] — Reroll vanilla mutation offers without spending MP until the final choice.
+[*][b]Enable True Kin mutations and Mutant cybernetics[/b] — Cross-enables both systems and grants new-character resources; restart required.
+[*][b]Enable extra monster loot[/b] — Adds configurable common/rare vanilla drops to eligible player kills.
+[*][b]Extra monster loot Tier offset[/b] — +0, +1, or +2 for only the extra drops; default +1.
+[*][b]Enable managed body and equipment slot expansions[/b] — Adds removable vanilla body parts; set every count to 0 before disabling or uninstalling.
+[*][b]Complete extra Head + Face groups[/b] — Add 0 or 1 group with two implant locations.
+[*][b]Complete extra Arm pairs[/b] — Add 0 or 1 pair with two Arms, two Hands, a Hands slot, and three implant locations.
+[*][b]Extra Feet groups[/b] — Add 0 or 1 plural Feet equipment/implant location.
+[*][b]Extra implantable biological Back[/b] — Add 0 or 1 vanilla-style Back location.
+[*][b]Extra implantable biological Face[/b] — Add 0 or 1 vanilla-style implantable Face location.
+[*][b]Extra Hand slots[/b] — Add 0-4 real weapon-holding limbs; no vanilla cybernetic targets singular Hand.
+[*][b]Extra Missile Weapon slots[/b] — Add 0-4 managed ranged-weapon slots.
+[*][b]Extra Floating Nearby slots[/b] — Add 0-2 managed floating slots.
+[*][b]Enable NPC Rescue safety net[/b] — Preserves future deaths of companions and selected important NPCs; use the recovery menu and empty its Vault before uninstalling.
+[*][b]Load QudTweaker built-in debug binds[/b] — Adds vanilla debug bindings and QudTweaker Wish Menu entries; independent default Off; restart required.
+[/olist]
+
+[h2]Wish tools[/h2]
+
+[list]
+[*][b]qudtweaker:appearance[/b] — Base-game-only player icon and color editor with restore support.
+[*][b]qudtweaker:safe-respec[/b] — Preview, remove vanilla skills, and refund current catalog costs as SP.
+[*][b]qudtweaker:npc-rescue[/b] — Recover Vault NPCs, locate living NPCs, or use higher-risk reconstruction paths.
+[*][b]qudtweaker:grant-hybrid[/b] — One-time Hybrid resource baseline for an existing eligible character.
+[*][b]qudtweaker:reload / audit / uninstall[/b] — Reload JSON settings, run a read-only audit, or display an uninstall report.
+[/list]
+
+The optional debug bindings include Wish, Wish Menu, +250,000 XP, map reveal, noclip, and FPS display. See the included README for exact keys, technical boundaries, persistence, and the safe uninstall sequence.
+
+[h2]License[/h2]
+
+MIT License. Copyright (c) 2026 lym666. Caves of Qud and its assets are not included under this license.
+
+Development and audit assistance: OpenAI Codex.
