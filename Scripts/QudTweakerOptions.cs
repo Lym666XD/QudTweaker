@@ -31,8 +31,11 @@ namespace QudTweaker
         public static bool CarryEnabled => Yes("CarryEnabled", false);
         public static double CarryMultiplier => Double("CarryMultiplier", 5.0, 1.0, 1000000.0);
         public static bool ItemModsEnabled => Yes("ItemModsEnabled", false);
-        public static int MaxItemMods => Integer("MaxItemMods", 5, 3, 10);
+        public static int MaxItemMods => Integer("MaxItemMods", 5, 3, 20);
+        public static bool CrossTypeItemModsEnabled => Yes("CrossTypeItemModsEnabled", false);
+        public static bool DangerousItemModsEnabled => Yes("DangerousItemModsEnabled", false);
         public static bool RelicModsEnabled => Yes("RelicModsEnabled", true);
+        public static bool NonstandardCyberneticsSlotsEnabled => Yes("NonstandardCyberneticsSlotsEnabled", false);
         public static bool MerchantEnabled => Yes("MerchantEnabled", false);
         public static int MerchantTierOffset => Integer("MerchantTierOffset", 0, 0, 7);
         public static bool MerchantFixedStockEnabled => Yes("MerchantFixedStockEnabled", false);

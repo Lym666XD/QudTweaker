@@ -74,9 +74,27 @@
           DisplayText="Maximum item modifications"
           Category="Mod: QudTweaker"
           Type="Combo"
-          Values="3,4,5,6,8,10"
+          Values="3,4,5,6,8,10,12,15,20"
           Default="5"
           Requires="QudTweaker_Enabled==Yes,QudTweaker_ItemModsEnabled==Yes" />
+
+  <option ID="QudTweaker_CrossTypeItemModsEnabled"
+          DisplayText="Allow cross-category item modifications"
+          Category="Mod: QudTweaker"
+          Type="Checkbox"
+          Default="No"
+          Requires="QudTweaker_Enabled==Yes,QudTweaker_ItemModsEnabled==Yes">
+    <helptext>Shows yellow [cross-type] targets when only the modification-table category disagrees but the modification's own applicability check succeeds.</helptext>
+  </option>
+
+  <option ID="QudTweaker_DangerousItemModsEnabled"
+          DisplayText="Allow dangerous incompatible item modifications"
+          Category="Mod: QudTweaker"
+          Type="Checkbox"
+          Default="No"
+          Requires="QudTweaker_Enabled==Yes,QudTweaker_ItemModsEnabled==Yes">
+    <helptext>Includes yellow [cross-type] targets and also shows red [UNSAFE] targets whose modification-specific check fails. Selecting a red target requires confirmation. Some combinations can throw an exception, consume ingredients or bits, do nothing, or leave a partially modified item.</helptext>
+  </option>
 
   <option ID="QudTweaker_RelicModsEnabled"
           DisplayText="Allow legal base-item modifications on relics"
@@ -85,6 +103,15 @@
           Default="Yes"
           Requires="QudTweaker_Enabled==Yes,QudTweaker_ItemModsEnabled==Yes">
     <helptext>Relics use the selected maximum minus 1 slot at Tier 4-6 and minus 2 slots at Tier 7+, with a minimum of 1. Installed modifications remain vanilla save data.</helptext>
+  </option>
+
+  <option ID="QudTweaker_NonstandardCyberneticsSlotsEnabled"
+          DisplayText="Allow nonstandard cybernetic implant locations"
+          Category="Mod: QudTweaker"
+          Type="Checkbox"
+          Default="No"
+          Requires="QudTweaker_Enabled==Yes">
+    <helptext>Becoming nooks also show intrinsic implant-capable body parts outside an implant's normal Slots list. Yellow locations are nonstandard; red locations involve anatomy-changing, non-removable, or equipment-slot-occupying implants and require confirmation. License, one-only, occupied no-remove, and intrinsic-body-part checks remain enforced.</helptext>
   </option>
 
   <option ID="QudTweaker_MerchantEnabled"

@@ -117,7 +117,7 @@
 
       <!-- Additional useful, non-unique, non-quest vanilla items. -->
       <object Blueprint="Metamorphic Polygel" Number="1" />
-      <object Blueprint="NectarTonic" Number="1" />
+      <object Blueprint="NectarTonic" Number="10" />
       <object Blueprint="Small Sphere of Negative Weight" Number="1" />
       <object Blueprint="Hoversled" Number="1" />
       <object Blueprint="Programmable Recoiler" Number="1" />
@@ -133,7 +133,7 @@
       <object Blueprint="UbernostrumTonic" Number="1" />
 
       <!-- Player-selectable Schrodinger page. -->
-      <object Blueprint="FactionDeed" Number="10" />
+      <object Blueprint="FactionDeed" Number="3" />
     </group>
   </population>
 

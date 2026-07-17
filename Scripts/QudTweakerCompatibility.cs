@@ -33,6 +33,32 @@ namespace QudTweaker
                 typeof(ItemModding),
                 nameof(ItemModding.ModificationApplicable),
                 new Type[] { typeof(string), typeof(GameObject), typeof(GameObject), typeof(string) }));
+            Require(missing, "TinkerData.CanMod", AccessTools.Method(
+                typeof(TinkerData),
+                nameof(TinkerData.CanMod),
+                new Type[] { typeof(string) }));
+            Require(missing, "TinkeringStatusScreen.UpdateViewFromData", AccessTools.Method(
+                typeof(TinkeringStatusScreen),
+                nameof(TinkeringStatusScreen.UpdateViewFromData),
+                new Type[0]));
+            Require(missing, "TinkeringLine.setData", AccessTools.Method(
+                typeof(TinkeringLine),
+                nameof(TinkeringLine.setData),
+                new Type[] { typeof(FrameworkDataElement) }));
+            RequireField(missing, "TinkeringLine.text", AccessTools.Field(
+                typeof(TinkeringLine),
+                "text"));
+            Require(missing, "ModificationFactory.ModsByPart.get", AccessTools.PropertyGetter(
+                typeof(ModificationFactory),
+                nameof(ModificationFactory.ModsByPart)));
+            Require(missing, "TinkeringScreen.PerformUITinkerMod", AccessTools.Method(
+                typeof(TinkeringScreen),
+                nameof(TinkeringScreen.PerformUITinkerMod),
+                new Type[]
+                {
+                    typeof(GameObject), typeof(GameObject), typeof(TinkerData), typeof(BitCost),
+                    typeof(IEvent), typeof(bool).MakeByRefType(), typeof(List<GameObject>)
+                }));
             Require(missing, "GameObject.EquipFromPopulationTable", AccessTools.Method(
                 typeof(GameObject),
                 nameof(GameObject.EquipFromPopulationTable),
@@ -126,6 +152,28 @@ namespace QudTweaker
                 typeof(CyberneticsTerminal),
                 nameof(CyberneticsTerminal.IsAuthorized),
                 new Type[] { typeof(GameObject) }));
+            Require(missing, "CyberneticsScreenInstallLocation.OnUpdate", AccessTools.Method(
+                typeof(CyberneticsScreenInstallLocation),
+                "OnUpdate",
+                new Type[0]));
+            Require(missing, "CyberneticsScreenInstallLocation.Activate", AccessTools.Method(
+                typeof(CyberneticsScreenInstallLocation),
+                nameof(CyberneticsScreenInstallLocation.Activate),
+                new Type[0]));
+            RequireField(missing, "CyberneticsScreenInstallLocation.Implant", AccessTools.Field(
+                typeof(CyberneticsScreenInstallLocation),
+                "Implant"));
+            RequireField(missing, "CyberneticsScreenInstallLocation.Slots", AccessTools.Field(
+                typeof(CyberneticsScreenInstallLocation),
+                "Slots"));
+            Require(missing, "BodyPart.CanReceiveCyberneticImplant", AccessTools.Method(
+                typeof(BodyPart),
+                nameof(BodyPart.CanReceiveCyberneticImplant),
+                new Type[0]));
+            Require(missing, "GameObject.IsEquippedProperly(BodyPart)", AccessTools.Method(
+                typeof(GameObject),
+                nameof(GameObject.IsEquippedProperly),
+                new Type[] { typeof(BodyPart) }));
             Require(missing, "StatusScreen.TreatAsMutant", AccessTools.Method(
                 typeof(StatusScreen),
                 nameof(StatusScreen.TreatAsMutant),
