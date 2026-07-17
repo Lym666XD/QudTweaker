@@ -1,9 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <wishcommands>
-  <wish DisplayName="Open base-only appearance editor (QudTweaker)"
-        Commands="qudtweaker:appearance"
-        Icon="Mutations/beguiling.bmp"
-        ColorPair="cC" />
   <wish DisplayName="Safe Respec: convert current skills to SP (QudTweaker)"
         Commands="qudtweaker:safe-respec"
         Icon="Mutations/beguiling.bmp"

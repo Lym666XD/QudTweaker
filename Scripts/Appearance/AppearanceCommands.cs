@@ -4,21 +4,18 @@ using ConsoleLib.Console;
 using Kobold;
 using XRL;
 using XRL.UI;
-using XRL.Wish;
 using XRL.World;
 using XRL.World.Effects;
 using XRL.World.Parts;
 
 namespace QudTweaker
 {
-    [HasWishCommand]
     internal static class AppearanceCommands
     {
         // The fixed solid-color codes from the base Colors.xml. Results from the
         // native picker are still checked against ColorMap before use.
         private const string SolidColorCodes = "kbgcrmwyoKBGCRMWYO";
 
-        [WishCommand(Command = "qudtweaker:appearance")]
         public static bool OpenAppearanceEditor()
         {
             try

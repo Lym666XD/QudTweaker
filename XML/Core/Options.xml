@@ -495,7 +495,7 @@
           Default="No"
           Restart="true">
     <helptext>
-      Loads key bindings for the game's existing CmdWish, CmdWishMenu, CmdXP, CmdExplore, CmdNoclipD, CmdNoclipU, and CmdShowFPS commands, plus Wish Menu entries for QudTweaker's appearance editor, Safe Respec, NPC Rescue, and the original allloved wish. QudTweaker does not replace the built-in command handlers. Restart after changing this option.
+      Loads key bindings for the game's existing CmdWish, CmdWishMenu, CmdXP, CmdExplore, CmdNoclipD, CmdNoclipU, and CmdShowFPS commands, plus Wish Menu entries for Safe Respec, NPC Rescue, and the original allloved wish. QudTweaker does not replace the built-in command handlers. Restart after changing this option.
     </helptext>
   </option>
 </options>

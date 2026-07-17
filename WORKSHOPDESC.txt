@@ -63,7 +63,6 @@ QudTweaker is a modular collection of opt-in cheats and quality-of-life tweaks. 
 [h2]Wish tools[/h2]
 
 [list]
-[*][b]qudtweaker:appearance[/b] — Base-game-only player icon and color editor with restore support.
 [*][b]qudtweaker:safe-respec[/b] — Preview, remove vanilla skills, and refund current catalog costs as SP.
 [*][b]qudtweaker:npc-rescue[/b] — Recover Vault NPCs, locate living NPCs, or use higher-risk reconstruction paths.
 [*][b]qudtweaker:grant-hybrid[/b] — One-time Hybrid resource baseline for an existing eligible character.

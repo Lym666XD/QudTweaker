@@ -4,6 +4,7 @@
   "description": "Modular, opt-in cheats and quality-of-life tweaks. Some features are experimental; back up your save before use.",
   "version": "0.8.0",
   "author": "lym666",
+  "PreviewImage": "preview.png",
   "tags": "Cheat,Debug,QoL,Script,XML",
   "Directories": [
     {

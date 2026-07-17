@@ -9,9 +9,9 @@ QudTweaker is a modular collection of opt-in cheats and quality-of-life tweaks f
 
 - Gameplay features are disabled by default and can be enabled independently in **Options > Mod: QudTweaker**.
 - QudTweaker adds no custom item, modification, genotype, mutation, skill, or cybernetic blueprint.
-- Permanent outcomes use vanilla XP, stats, skill points, items, `Mod*` parts, mutations, cybernetics, journal entries, reputation, `BodyPart`, and `Render` data.
+- Permanent outcomes use vanilla XP, stats, skill points, items, `Mod*` parts, mutations, cybernetics, journal entries, reputation, and `BodyPart` data.
 - Runtime rule changes stop affecting future calculations when their option is disabled or the mod is removed. Results already produced by those rules are not automatically reversed.
-- The appearance editor keeps its optional restore baseline outside the save. NPC Rescue stores captured vanilla NPC objects in the game's own serialized object cache.
+- NPC Rescue stores captured vanilla NPC objects in the game's own serialized object cache.
 - The source code and accompanying documentation are released under the [MIT License](LICENSE). Caves of Qud, its code, names, and assets remain the property of their respective owners.
 
 ## Installation and first use
@@ -131,7 +131,6 @@ QudTweaker registers these wishes. The optional Wish Menu entries and key bindin
 
 | Wish | Function |
 |---|---|
-| `qudtweaker:appearance` | Opens the base-game-only player icon and color editor. It uses 24 Calling/Caste sources, 9 vanilla pregens, and a provenance-checked humanoid catalog; it changes only vanilla `Render` fields and can restore its saved baseline. |
 | `qudtweaker:safe-respec` | Previews and removes current vanilla skills, then permanently refunds their current catalog costs as SP. Skills currently supplied by recognized skillsofts, cybernetics, equipment, or cooking effects are protected where detectable. It does not track whether a permanent skill originally came from character creation, an NPC, a book, or another free source. |
 | `qudtweaker:npc-rescue` | Opens the layered NPC recovery menu and releases preserved original NPC objects from the Rescue Vault. Higher-risk reconstruction paths do not roll back quest steps, achievements, XP, reputation, crimes, or story branches. |
 | `qudtweaker:grant-hybrid` | Gives an existing eligible Mutant or True Kin the one-time Hybrid starting-resource baseline. |
@@ -173,7 +172,7 @@ The three garbage chances normally come from live in-game sliders; their JSON va
 
 ## Persistence and uninstalling
 
-Removing the mod restores vanilla rules for future calculations, but does not undo outcomes already written as vanilla data. Earned XP, stats, SP, mutation points, licenses, reputation, journals, generated goods, loot, item modifications, removed ownership, appearance changes, and Safe Respec results remain.
+Removing the mod restores vanilla rules for future calculations, but does not undo outcomes already written as vanilla data. Earned XP, stats, SP, mutation points, licenses, reputation, journals, generated goods, loot, item modifications, removed ownership, and Safe Respec results remain. Appearance changes made through older QudTweaker releases also remain as vanilla `Render` data; the appearance-editor entry is no longer exposed by this mod.
 
 For the safest removal:
 
