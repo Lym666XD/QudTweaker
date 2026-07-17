@@ -44,6 +44,7 @@ namespace QudTweaker
             text.AppendLine("Then disable the mod, save from a stable state, quit to desktop, remove the folder, and load and save once without it.");
             text.AppendLine("Any managed body slots not reduced to 0, plus other acquired vanilla mods, mutations, and results, remain persistent.");
             text.AppendLine("To restore the first recorded appearance, use qudtweaker:appearance before removal; otherwise the selected base-game Render remains safely persistent.");
+            text.AppendLine("Before removal, use qudtweaker:npc-rescue to restore every Rescue Vault NPC you want to keep. Unrestored prefixed CachedObjects remain invisible without this menu.");
             string report = text.ToString();
             QudTweakerLog.Info(report);
             Popup.Show(report);
@@ -179,6 +180,7 @@ namespace QudTweaker
                 + Environment.NewLine + "Serialized QudTweaker effects: " + customEffects
                 + Environment.NewLine + "Serialized QudTweaker object properties: " + customProperties
                 + Environment.NewLine + "Currently present vanilla managed body slots: " + managedSlots
+                + Environment.NewLine + "NPC Rescue Vault original objects: " + NpcRescueVault.Count
                 + Environment.NewLine + "Audit scope: player, current zone, and inspected nested inventories; not the whole world save"
                 + Environment.NewLine + "Runtime config: " + QudTweakerConfig.FilePath
                 + Environment.NewLine + "Appearance baseline state: " + QudTweakerPaths.AppearanceBaselineStateFile;

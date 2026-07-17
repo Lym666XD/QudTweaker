@@ -14,7 +14,7 @@ QudTweaker 是一组模块化、默认关闭的 Caves of Qud 轻量修改 / 作�
 
 用户已经在游戏内完成旧有功能的一轮冒烟测试，并确认包括 Merchant rare-pool bonus 和突变候选重抽在内的功能运行正常。
 
-当前 `0.8.0` 源码已通过独立静态编译。base-only 外观编辑器已经完整实现；固定豪华商人过滤、Argyve / Joppa convert 和平修复、身体槽减量回收、跨类型物品修饰和非标准义体位置是本版新增，仍需一次最新游戏加载验证。
+当前 `0.8.0` 源码已通过独立静态编译。base-only 外观编辑器已经完整实现；固定豪华商人过滤、Argyve / Joppa convert 和平修复、身体槽减量回收、跨类型物品修饰、非标准义体位置、Safe Respec 与 NPC Rescue 是本版新增，仍需一次最新游戏加载验证。NPC Rescue 尤其应先在存档副本完成捕获、保存往返、精确恢复与第二次死亡测试。
 
 ## 启用与配置
 
@@ -112,6 +112,8 @@ DataManager.LocalPath("QudTweaker/GlobalConfig.json")
 - 原版突变选择窗口可无限重抽候选，最终选定前不扣 MP；Irritable Genome 保持随机；
 - 可阻止 Argyve 与 Joppa 的 Mechanimist convert watervine farmer 互相敌对，不改变其他派系关系；
 - `qudtweaker:appearance` 打开 base-only 外观编辑器；包含 24 个 Calling/Caste、9 个原版 pregen，以及能证明本体来源时才开放的 humanoid catalog；
+- `qudtweaker:safe-respec` 预览并移除当前本体技能、按当前 Cost 永久增加 SP；不追踪 NPC、出生或训练书来源；
+- `qudtweaker:npc-rescue` 分层找回重要 NPC：未来死亡原对象 Vault、活体定位 / 召回、当前内存墓地、尸体证据重建与固定蓝图红色兜底；
 - Wish Menu 中的一键全派系 Loved，调用原版 `allloved`；
 - 可选的游戏内建 Debug 快捷键；
 - 只读审计、配置重载和卸载报告命令。
@@ -125,6 +127,50 @@ DataManager.LocalPath("QudTweaker/GlobalConfig.json")
 - 存档里只留下原版 `Render` 字段，不写入 QudTweaker 自定义存档类型。已选择的合法本体图标在卸载后仍可由原版读取。
 
 实现与静态编译已经完成；正式发布前仍建议在存档副本测试 Apply、Restore、Phased / body swap 拒绝路径，以及移除 Mod 后的保存往返。
+
+### Safe Respec
+
+`qudtweaker:safe-respec` 是明确的作弊型技能洗点。确认页会先显示技能树、power、Cost 0 项、预计 SP、当前外部保护项和未知跳过项；执行时先移除 power，再移除技能树，并且只为原版 `RemoveSkill` 后确认已经消失的 Class 退款。
+
+- NPC、出生、训练书和其他免费 / 永久来源不作区分，全部按当前 `Skills.xml` Cost 兑换；
+- 退款永久加入 `SP.BaseValue`，不会为了免费技能把历史 `SP.Penalty` 降成负数；
+- 当前 skillsoft、communications interlock、`SkillOnEquip` 装备和可识别烹饪临时技能保留且退款 0；卸下提供者后可再次运行；
+- 为避免原版移除技能树时递归删除 Cost 0 子项，受外部保护的 Cost 0 power 与其父树会一起临时保护；这不是 `Prereq` 来源追踪；
+- 未知 Mod 技能、重复运行时 Part、同 Class 不同 Cost 的歧义条目保留且退款 0；
+- 不回滚 Tinker 配方、Sifrah insight、历史声望、训练书状态或其他一次性副产物；
+- 不写来源账本、玩家属性、外部状态文件或 QudTweaker 自定义存档类型。
+
+Debug binds 开启时，Wish Menu 也会显示 Safe Respec。建议第一次仍在存档副本实测装备、义体和烹饪重叠情形。
+
+### NPC Rescue / Recovery
+
+`Enable NPC Rescue safety net` 默认关闭，并同时受玩法总开关控制。开启后，重要 NPC 真正死亡且原版 / 其他 Mod 没有先取消销毁时，QudTweaker 会在 `BeforeDestroyObjectEvent` 最后阶段把**已经完成尸体与掉落流程、尚未最终销毁的原对象**移入原版会随存档序列化的 `ZoneManager.CachedObjects`。不附加自定义 Part / Effect / GameSystem，也不建立外部 NPC 账本。
+
+自动保存范围刻意保持严格：
+
+- 当前由玩家带领的同伴，包括程序生成同伴；
+- 带 `QuestGiver` tag/property 的任务发布者，包括以固定职称而不是 proper name 显示的唯一任务 NPC；
+- 有 proper name 的 `GenericInventoryRestocker` 商人；
+- proper-name 固定蓝图，且同时有 `ConversationScript` 与 `ExcludeFromDynamicEncounters`；
+- 玩家、temporary / fugue / replica、普通无名 NPC 和无关传奇敌人不进入 Vault。
+
+`qudtweaker:npc-rescue` 即使安全网后来关闭也可打开，以便释放已有 Vault 对象。菜单按风险分层：
+
+| 颜色 | 来源 | 行为与边界 |
+|---|---|---|
+| 绿色 | Rescue Vault | 取回同一个原对象，保留 ID、名字、动态属性、对话与大部分运行时状态；这是推荐路径 |
+| 青色 | Living locate / recall | 只定位或移动已加载 / 内存缓存区中的现有对象，不生成副本，不消除敌意 |
+| 黄色 | 当前内存 Graveyard | 取回已经完成原版 Destroy 的原对象；墓地不随存档保存，风险高于 Vault |
+| 黄 / 红 | 尸体证据 | 按 `SourceBlueprint` 创建新对象，有 `SourceID` 时尽力复用；固定蓝图为黄，程序生成对象为红 |
+| 红色 | 固定 NPC 蓝图 | 无死亡证据的新对象兜底；看不到磁盘中未加载区域，可能产生第二个 NPC，必须两次确认 |
+
+恢复前会扫描活对象、Vault 与当前内存墓地的同 ID / 固定蓝图重复；`GameUnique` 只在状态仍与目标一致或明确标记 `Dead` 时事务性恢复，冲突会拒绝覆盖，`Triggered` 会复位以允许第二次死亡再次登记。尸体 / 蓝图创建会暂时中和已经验证的 `GameUnique` 死亡状态，创建后绑定新 ID；失败则恢复原状态。
+
+死亡时已经掉落的装备、货物和尸体留在原地，精确恢复不会复制一套。尸体 / 蓝图路径是新对象，默认装备、任务物品和商人库存仍可能复制；尸体不会被消耗。任何路径都不回滚 quest step、成就、击杀 XP、声望、犯罪或剧情分支，需要时从菜单单独打开原版 `questdebug`。
+
+活体搜索不强制 thaw 全世界：搜索不到只能说明对象不在当前加载 / 内存缓存区，不能证明已经死亡。关闭安全网只停止未来捕获，不会删除现有 Vault 条目。**物理卸载 QudTweaker 前，先用该菜单恢复所有想保留的 Vault NPC；否则原版仍能反序列化这些原版对象，但没有此菜单把带前缀的缓存对象释放回地图。**
+
+第一版已完成静态编译，仍需在存档副本实测 Argyve、Tam、随机任务 NPC、玩家同伴、保存 / 重载往返、掉落不复制、`GameUnique` 二次死亡、Graveyard 抢救和所有失败回滚路径。完整调查、逆向依据与测试矩阵见 [`NPC-Rescue-Research.zh-CN.md`](NPC-Rescue-Research.zh-CN.md)。
 
 ## Merchant rare-pool bonus
 
@@ -217,6 +263,8 @@ DataManager.LocalPath("QudTweaker/GlobalConfig.json")
 | `qudtweaker:uninstall` | 显示卸载摘要，不清理或删除任何永久结果 |
 | `qudtweaker:grant-hybrid` | 为已有角色一次性补足 Hybrid 交叉资源 |
 | `qudtweaker:appearance` | 打开 base-only 角色外观编辑器 |
+| `qudtweaker:safe-respec` | 预览并执行轻量技能洗点，按当前 Cost 增加 SP |
+| `qudtweaker:npc-rescue` | 打开分层 NPC 恢复菜单，并可释放已保存的原对象 Vault |
 | `allloved` | 原版 Wish：把全部派系声望设为 2000 |
 
 Debug bindings 默认关闭。启用后：`F10` / `Ctrl+W` 打开 Wish，`Shift+F10` 打开 Wish Menu，`Ctrl+X` 增加 250,000 XP，`F7` 揭示整张地图，`Ctrl+PageUp/PageDown` noclip，`Ctrl+F3` 显示 FPS。XP 与地图揭示不会自动回滚。QudTweaker 只绑定游戏已有命令，不替换其 handler；冲突的 `Ctrl+R` reachability 绑定已移除。
@@ -230,18 +278,21 @@ Debug bindings 默认关闭。启用后：`F10` / `Ctrl+W` 打开 Wish，`Shift+
 - 已去除的 `Physics.Owner` 不会恢复；
 - 未先把数量调为 0 的动态原版 `BodyPart` 及槽内装备不会因物理卸载自动删除；
 - 已应用的 base-only 外观继续作为原版 `Render` 字段保留；
+- Safe Respec 已移除的技能与增加的原版 SP 不会因卸载自动恢复；它不留下来源账本；
+- NPC Rescue Vault 使用原版 `CachedObjects` 保存完整原版 NPC；未释放条目在无 Mod 时仍可读取但不可见，卸载前应先恢复想保留的 NPC；
 - 商人 tier offset、XP / 负重倍率、recoiler override 等未来计算恢复原版。
 
 首次硬卸载步骤：
 
 1. 完全退出游戏，复制目标存档；
 2. 在副本中运行 `qudtweaker:audit`，需要时再运行 `qudtweaker:uninstall`；
-3. 如需清理扩展槽，保持 gameplay master 与身体扩展开启，把所有数量调为 0，返回游戏并确认装备和义体已进入背包；
-4. 再关闭 gameplay master、装载期 XML 和 Debug 选项；
-5. 完全退出并重启，在副本中确认角色、物品、义体和身体槽；
-6. 再完全退出，移走 QudTweaker；
-7. 无 Mod 载入副本，检查移动、装备、战斗和保存；
-8. 如需重装测试，再载入无 Mod 保存过的副本，确认 BodyPart 没有重复。
+3. 运行 `qudtweaker:npc-rescue`，恢复所有想保留的 Rescue Vault NPC；确认 Vault 计数为 0；
+4. 如需清理扩展槽，保持 gameplay master 与身体扩展开启，把所有数量调为 0，返回游戏并确认装备和义体已进入背包；
+5. 再关闭 gameplay master、装载期 XML 和 Debug 选项；
+6. 完全退出并重启，在副本中确认角色、NPC、物品、义体和身体槽；
+7. 再完全退出，移走 QudTweaker；
+8. 无 Mod 载入副本，检查移动、NPC、装备、战斗和保存；
+9. 如需重装测试，再载入无 Mod 保存过的副本，确认 BodyPart 没有重复。
 
 不要在唯一长期存档上首次测试硬卸载，也不要手工编辑存档删除 BodyPart、突变、义体或物品部件。
 

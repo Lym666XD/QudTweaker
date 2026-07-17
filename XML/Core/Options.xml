@@ -477,6 +477,17 @@
           Default="0"
           Requires="QudTweaker_Enabled==Yes,QudTweaker_ExtraEquipmentSlotsEnabled==Yes" />
 
+  <option ID="QudTweaker_NPCRescueEnabled"
+          DisplayText="Enable NPC Rescue safety net"
+          Category="Mod: QudTweaker"
+          Type="Checkbox"
+          Default="No"
+          Requires="QudTweaker_Enabled==Yes">
+    <helptext>
+      Preserves the exact original object when a player-led companion, quest giver (including fixed role-name quest NPCs), named restocking merchant, or fixed named conversation NPC dies in the future. Death-time drops stay at the death site. Use qudtweaker:npc-rescue to recover preserved NPCs and empty the Rescue Vault before uninstalling QudTweaker. Turning this option off stops new captures but does not delete existing Vault entries.
+    </helptext>
+  </option>
+
   <option ID="QudTweaker_DebugBindsEnabled"
           DisplayText="Load QudTweaker built-in debug binds"
           Category="Mod: QudTweaker"
@@ -484,7 +495,7 @@
           Default="No"
           Restart="true">
     <helptext>
-      Loads key bindings for the game's existing CmdWish, CmdWishMenu, CmdXP, CmdExplore, CmdNoclipD, CmdNoclipU, and CmdShowFPS commands, plus Wish Menu entries for QudTweaker's base-only appearance editor and the original allloved wish. QudTweaker does not replace the built-in command handlers. Restart after changing this option.
+      Loads key bindings for the game's existing CmdWish, CmdWishMenu, CmdXP, CmdExplore, CmdNoclipD, CmdNoclipU, and CmdShowFPS commands, plus Wish Menu entries for QudTweaker's appearance editor, Safe Respec, NPC Rescue, and the original allloved wish. QudTweaker does not replace the built-in command handlers. Restart after changing this option.
     </helptext>
   </option>
 </options>

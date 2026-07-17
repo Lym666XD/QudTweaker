@@ -9,8 +9,10 @@ using XRL.UI;
 using XRL.UI.Framework;
 using XRL.World;
 using XRL.World.Anatomy;
+using XRL.World.Capabilities;
 using XRL.World.Parts;
 using XRL.World.Parts.Mutation;
+using XRL.World.Skills;
 using XRL.World.Tinkering;
 
 namespace QudTweaker
@@ -129,6 +131,34 @@ namespace QudTweaker
                 typeof(GameObject),
                 nameof(GameObject.GetStat),
                 new Type[] { typeof(string) }));
+            Require(missing, "SkillFactory.Factory.get", AccessTools.PropertyGetter(
+                typeof(SkillFactory),
+                nameof(SkillFactory.Factory)));
+            Require(missing, "SkillFactory.TryGetFirstEntry", AccessTools.Method(
+                typeof(SkillFactory),
+                nameof(SkillFactory.TryGetFirstEntry),
+                new Type[] { typeof(string), typeof(IBaseSkillEntry).MakeByRefType() }));
+            RequireField(missing, "SkillFactory.EntriesByClass", AccessTools.Field(
+                typeof(SkillFactory),
+                nameof(SkillFactory.EntriesByClass)));
+            RequireField(missing, "SkillFactory.SkillByClass", AccessTools.Field(
+                typeof(SkillFactory),
+                nameof(SkillFactory.SkillByClass)));
+            RequireField(missing, "SkillEntry.PowerList", AccessTools.Field(
+                typeof(SkillEntry),
+                nameof(SkillEntry.PowerList)));
+            Require(missing, "Skills.RemoveSkill", AccessTools.Method(
+                typeof(XRL.World.Parts.Skills),
+                nameof(XRL.World.Parts.Skills.RemoveSkill),
+                new Type[] { typeof(XRL.World.Parts.Skill.BaseSkill) }));
+            Require(missing, "GameObject.GetEquippedObjectsAndInstalledCybernetics", AccessTools.Method(
+                typeof(GameObject),
+                nameof(GameObject.GetEquippedObjectsAndInstalledCybernetics),
+                new Type[0]));
+            Require(missing, "GameObject.GetIntProperty", AccessTools.Method(
+                typeof(GameObject),
+                nameof(GameObject.GetIntProperty),
+                new Type[] { typeof(string), typeof(int) }));
             RequireField(missing, "SapOnPenetration.Stat", AccessTools.Field(
                 typeof(SapOnPenetration),
                 nameof(SapOnPenetration.Stat)));
@@ -211,7 +241,176 @@ namespace QudTweaker
                 nameof(Inventory.AddObject),
                 new Type[] { typeof(GameObject), typeof(GameObject), typeof(bool), typeof(bool), typeof(bool), typeof(IEvent) }));
             Require(missing, "Brain.GetFeeling", AccessTools.Method(typeof(Brain), nameof(Brain.GetFeeling), new Type[] { typeof(GameObject) }));
+            Require(missing, "Brain.IsPlayerLed", AccessTools.Method(typeof(Brain), nameof(Brain.IsPlayerLed), new Type[0]));
             Require(missing, "XRLCore.PlayerTurn", AccessTools.Method(typeof(XRLCore), nameof(XRLCore.PlayerTurn), new Type[0]));
+            Require(missing, "BeforeDestroyObjectEvent.Check", AccessTools.Method(
+                typeof(BeforeDestroyObjectEvent),
+                nameof(BeforeDestroyObjectEvent.Check),
+                new Type[]
+                {
+                    typeof(GameObject), typeof(bool), typeof(bool), typeof(string), typeof(string)
+                }));
+            Require(missing, "Physics.TeardownForDestroy", AccessTools.Method(
+                typeof(Physics),
+                nameof(Physics.TeardownForDestroy),
+                new Type[] { typeof(bool), typeof(bool) }));
+            Require(missing, "GameObject.RestorePristineHealth", AccessTools.Method(
+                typeof(GameObject),
+                nameof(GameObject.RestorePristineHealth),
+                new Type[] { typeof(bool), typeof(bool) }));
+            Require(missing, "GameObject.StopFighting", AccessTools.Method(
+                typeof(GameObject),
+                nameof(GameObject.StopFighting),
+                new Type[] { typeof(bool) }));
+            Require(missing, "GameObject.TeleportTo", AccessTools.Method(
+                typeof(GameObject),
+                nameof(GameObject.TeleportTo),
+                new Type[]
+                {
+                    typeof(Cell), typeof(int?), typeof(bool), typeof(bool), typeof(bool),
+                    typeof(bool), typeof(string), typeof(string)
+                }));
+            Require(missing, "GameObject.MakeActive", AccessTools.Method(
+                typeof(GameObject),
+                nameof(GameObject.MakeActive),
+                new Type[] { typeof(bool) }));
+            Require(missing, "GameObject.Pool", AccessTools.Method(
+                typeof(GameObject),
+                nameof(GameObject.Pool),
+                new Type[0]));
+            Require(missing, "GameObject.GetWholeInventory", AccessTools.Method(
+                typeof(GameObject),
+                nameof(GameObject.GetWholeInventory),
+                new Type[0]));
+            Require(missing, "GameObject.GetStringProperty", AccessTools.Method(
+                typeof(GameObject),
+                nameof(GameObject.GetStringProperty),
+                new Type[] { typeof(string), typeof(string) }));
+            Require(missing, "GameObject.ID.set", AccessTools.PropertySetter(
+                typeof(GameObject),
+                nameof(GameObject.ID)));
+            Require(missing, "GameObject.DisplayName.set", AccessTools.PropertySetter(
+                typeof(GameObject),
+                nameof(GameObject.DisplayName)));
+            Require(missing, "GameObject.HasProperName.set", AccessTools.PropertySetter(
+                typeof(GameObject),
+                nameof(GameObject.HasProperName)));
+            Require(missing, "Cell.GetFirstEmptyAdjacentCell", AccessTools.Method(
+                typeof(Cell),
+                nameof(Cell.GetFirstEmptyAdjacentCell),
+                new Type[0]));
+            Require(missing, "Cell.AddObject(GameObject)", AccessTools.Method(
+                typeof(Cell),
+                nameof(Cell.AddObject),
+                new Type[]
+                {
+                    typeof(GameObject), typeof(bool), typeof(bool), typeof(bool), typeof(bool),
+                    typeof(bool), typeof(bool), typeof(bool), typeof(string), typeof(string),
+                    typeof(GameObject), typeof(GameObject), typeof(GameObject), typeof(GameObject),
+                    typeof(List<GameObject>), typeof(IEvent)
+                }));
+            Require(missing, "Graveyard.Add", AccessTools.Method(
+                typeof(Graveyard),
+                nameof(Graveyard.Add),
+                new Type[] { typeof(GameObject) }));
+            Require(missing, "RingDeque<GameObject>.Remove", AccessTools.Method(
+                typeof(XRL.Collections.RingDeque<GameObject>),
+                nameof(XRL.Collections.RingDeque<GameObject>.Remove),
+                new Type[] { typeof(GameObject) }));
+            Require(missing, "Zone.GetObjects", AccessTools.Method(
+                typeof(Zone),
+                nameof(Zone.GetObjects),
+                new Type[0]));
+            Require(missing, "ZoneManager.FindObjectByID(string)", AccessTools.Method(
+                typeof(ZoneManager),
+                nameof(ZoneManager.FindObjectByID),
+                new Type[] { typeof(string) }));
+            Require(missing, "ZoneManager.FindObjects(predicate)", AccessTools.Method(
+                typeof(ZoneManager),
+                nameof(ZoneManager.FindObjects),
+                new Type[] { typeof(Predicate<GameObject>) }));
+            Require(missing, "GameObjectFactory.GetBlueprintIfExists", AccessTools.Method(
+                typeof(GameObjectFactory),
+                nameof(GameObjectFactory.GetBlueprintIfExists),
+                new Type[] { typeof(string) }));
+            Require(missing, "GameObjectFactory.CreateObject(full)", AccessTools.Method(
+                typeof(GameObjectFactory),
+                nameof(GameObjectFactory.CreateObject),
+                new Type[]
+                {
+                    typeof(string), typeof(int), typeof(int), typeof(string),
+                    typeof(Action<GameObject>), typeof(Action<GameObject>), typeof(string),
+                    typeof(List<GameObject>)
+                }));
+            Require(missing, "GamePartBlueprint.GetParameterString", AccessTools.Method(
+                typeof(GamePartBlueprint),
+                nameof(GamePartBlueprint.GetParameterString),
+                new Type[] { typeof(string), typeof(string) }));
+            Require(missing, "GameObjectBlueprint.HasProperName", AccessTools.Method(
+                typeof(GameObjectBlueprint),
+                nameof(GameObjectBlueprint.HasProperName),
+                new Type[0]));
+            Require(missing, "GameObjectBlueprint.HasTagOrProperty", AccessTools.Method(
+                typeof(GameObjectBlueprint),
+                nameof(GameObjectBlueprint.HasTagOrProperty),
+                new Type[] { typeof(string) }));
+            Require(missing, "XRLGame.HasStringGameState", AccessTools.Method(
+                typeof(XRLGame),
+                nameof(XRLGame.HasStringGameState),
+                new Type[] { typeof(string) }));
+            Require(missing, "XRLGame.GetStringGameState", AccessTools.Method(
+                typeof(XRLGame),
+                nameof(XRLGame.GetStringGameState),
+                new Type[] { typeof(string), typeof(string) }));
+            Require(missing, "XRLGame.SetStringGameState", AccessTools.Method(
+                typeof(XRLGame),
+                nameof(XRLGame.SetStringGameState),
+                new Type[] { typeof(string), typeof(string) }));
+            Require(missing, "XRLGame.RemoveStringGameState", AccessTools.Method(
+                typeof(XRLGame),
+                nameof(XRLGame.RemoveStringGameState),
+                new Type[] { typeof(string) }));
+            Require(missing, "XRLGame.RemoveBooleanGameState", AccessTools.Method(
+                typeof(XRLGame),
+                nameof(XRLGame.RemoveBooleanGameState),
+                new Type[] { typeof(string) }));
+            Require(missing, "XRLGame.HasBooleanGameState", AccessTools.Method(
+                typeof(XRLGame),
+                nameof(XRLGame.HasBooleanGameState),
+                new Type[] { typeof(string) }));
+            Require(missing, "XRLGame.GetBooleanGameState", AccessTools.Method(
+                typeof(XRLGame),
+                nameof(XRLGame.GetBooleanGameState),
+                new Type[] { typeof(string), typeof(bool) }));
+            Require(missing, "XRLGame.SetBooleanGameState", AccessTools.Method(
+                typeof(XRLGame),
+                nameof(XRLGame.SetBooleanGameState),
+                new Type[] { typeof(string), typeof(bool) }));
+            Require(missing, "Wishing.HandleWish", AccessTools.Method(
+                typeof(Wishing),
+                nameof(Wishing.HandleWish),
+                new Type[] { typeof(GameObject), typeof(string) }));
+            RequireField(missing, "GameObject.Dying", AccessTools.Field(
+                typeof(GameObject),
+                "Dying"));
+            RequireField(missing, "GameUnique.Triggered", AccessTools.Field(
+                typeof(GameUnique),
+                "Triggered"));
+            RequireField(missing, "Zone._Graveyard", AccessTools.Field(
+                typeof(Zone),
+                "_Graveyard"));
+            RequireField(missing, "ZoneManager.CachedObjects", AccessTools.Field(
+                typeof(ZoneManager),
+                nameof(ZoneManager.CachedObjects)));
+            RequireField(missing, "ZoneManager.CachedZones", AccessTools.Field(
+                typeof(ZoneManager),
+                nameof(ZoneManager.CachedZones)));
+            RequireField(missing, "Graveyard.Objects", AccessTools.Field(
+                typeof(Graveyard),
+                nameof(Graveyard.Objects)));
+            RequireField(missing, "GameObjectFactory.BlueprintList", AccessTools.Field(
+                typeof(GameObjectFactory),
+                nameof(GameObjectFactory.BlueprintList)));
 
             RequirePatch(missing, "patch ItemModding.ModKey", AccessTools.Method(
                 typeof(ItemModding),
@@ -262,6 +461,14 @@ namespace QudTweaker
                 nameof(GameObject.IsEquippedProperly),
                 new Type[] { typeof(BodyPart) }),
                 typeof(InstalledNonstandardCyberneticsEffectPatch));
+            RequirePatch(missing, "patch BeforeDestroyObjectEvent.Check", AccessTools.Method(
+                typeof(BeforeDestroyObjectEvent),
+                nameof(BeforeDestroyObjectEvent.Check),
+                new Type[]
+                {
+                    typeof(GameObject), typeof(bool), typeof(bool), typeof(string), typeof(string)
+                }),
+                typeof(NpcRescueCapturePatch));
 
             if (missing.Count == 0)
             {

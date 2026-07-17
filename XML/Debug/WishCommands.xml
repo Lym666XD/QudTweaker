@@ -4,6 +4,14 @@
         Commands="qudtweaker:appearance"
         Icon="Mutations/beguiling.bmp"
         ColorPair="cC" />
+  <wish DisplayName="Safe Respec: convert current skills to SP (QudTweaker)"
+        Commands="qudtweaker:safe-respec"
+        Icon="Mutations/beguiling.bmp"
+        ColorPair="yY" />
+  <wish DisplayName="NPC Rescue / Recovery (QudTweaker)"
+        Commands="qudtweaker:npc-rescue"
+        Icon="Mutations/beguiling.bmp"
+        ColorPair="gG" />
   <wish DisplayName="Make all factions love you (QudTweaker)"
         Commands="allloved"
         Icon="Mutations/beguiling.bmp"

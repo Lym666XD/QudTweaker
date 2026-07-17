@@ -64,6 +64,7 @@ namespace QudTweaker
         public static int ExtraFeetPairs => Integer("ExtraFeetPairs", 0, 0, 1);
         public static int ExtraImplantableBacks => Integer("ExtraImplantableBacks", 0, 0, 1);
         public static int ExtraImplantableFaces => Integer("ExtraImplantableFaces", 0, 0, 1);
+        public static bool NPCRescueEnabled => Yes("NPCRescueEnabled", false);
         public static bool DebugBindsEnabled => Yes("DebugBindsEnabled", false);
 
         public static double JournalChance => OptionsReady
