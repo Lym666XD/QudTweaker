@@ -213,6 +213,56 @@ namespace QudTweaker
             Require(missing, "Brain.GetFeeling", AccessTools.Method(typeof(Brain), nameof(Brain.GetFeeling), new Type[] { typeof(GameObject) }));
             Require(missing, "XRLCore.PlayerTurn", AccessTools.Method(typeof(XRLCore), nameof(XRLCore.PlayerTurn), new Type[0]));
 
+            RequirePatch(missing, "patch ItemModding.ModKey", AccessTools.Method(
+                typeof(ItemModding),
+                nameof(ItemModding.ModKey),
+                new Type[] { typeof(GameObject) }),
+                typeof(ItemModSlotsPatch));
+            RequirePatch(missing, "patch TinkeringStatusScreen.UpdateViewFromData", AccessTools.Method(
+                typeof(TinkeringStatusScreen),
+                nameof(TinkeringStatusScreen.UpdateViewFromData),
+                new Type[0]),
+                typeof(UnsafeItemModCollectionContextPatch));
+            RequirePatch(missing, "patch TinkerData.CanMod", AccessTools.Method(
+                typeof(TinkerData),
+                nameof(TinkerData.CanMod),
+                new Type[] { typeof(string) }),
+                typeof(CrossTypeTinkerDataPatch));
+            RequirePatch(missing, "patch ItemModding.ModificationApplicable", AccessTools.Method(
+                typeof(ItemModding),
+                nameof(ItemModding.ModificationApplicable),
+                new Type[] { typeof(string), typeof(GameObject), typeof(GameObject), typeof(string) }),
+                typeof(DangerousItemModificationApplicabilityPatch));
+            RequirePatch(missing, "patch TinkeringLine.setData", AccessTools.Method(
+                typeof(TinkeringLine),
+                nameof(TinkeringLine.setData),
+                new Type[] { typeof(FrameworkDataElement) }),
+                typeof(UnsafeItemModColorPatch));
+            RequirePatch(missing, "patch TinkeringScreen.PerformUITinkerMod", AccessTools.Method(
+                typeof(TinkeringScreen),
+                nameof(TinkeringScreen.PerformUITinkerMod),
+                new Type[]
+                {
+                    typeof(GameObject), typeof(GameObject), typeof(TinkerData), typeof(BitCost),
+                    typeof(IEvent), typeof(bool).MakeByRefType(), typeof(List<GameObject>)
+                }),
+                typeof(DangerousItemModConfirmationPatch));
+            RequirePatch(missing, "patch CyberneticsScreenInstallLocation.OnUpdate", AccessTools.Method(
+                typeof(CyberneticsScreenInstallLocation),
+                "OnUpdate",
+                new Type[0]),
+                typeof(NonstandardCyberneticsLocationListPatch));
+            RequirePatch(missing, "patch CyberneticsScreenInstallLocation.Activate", AccessTools.Method(
+                typeof(CyberneticsScreenInstallLocation),
+                nameof(CyberneticsScreenInstallLocation.Activate),
+                new Type[0]),
+                typeof(DangerousCyberneticsLocationConfirmationPatch));
+            RequirePatch(missing, "patch GameObject.IsEquippedProperly(BodyPart)", AccessTools.Method(
+                typeof(GameObject),
+                nameof(GameObject.IsEquippedProperly),
+                new Type[] { typeof(BodyPart) }),
+                typeof(InstalledNonstandardCyberneticsEffectPatch));
+
             if (missing.Count == 0)
             {
                 QudTweakerLog.Info("Compatibility self-check passed for all guarded runtime targets.");
@@ -239,6 +289,56 @@ namespace QudTweaker
             {
                 missing.Add(name);
             }
+        }
+
+        private static void RequirePatch(
+            List<string> missing,
+            string name,
+            MethodBase target,
+            Type patchContainer)
+        {
+            if (target == null || patchContainer == null)
+            {
+                return;
+            }
+
+            try
+            {
+                Patches patches = Harmony.GetPatchInfo(target);
+                if (patches == null
+                    || (!ContainsPatch(patches.Prefixes, patchContainer)
+                        && !ContainsPatch(patches.Postfixes, patchContainer)
+                        && !ContainsPatch(patches.Transpilers, patchContainer)
+                        && !ContainsPatch(patches.Finalizers, patchContainer)))
+                {
+                    missing.Add(name);
+                }
+            }
+            catch (Exception exception)
+            {
+                missing.Add(name + " (inspection failed)");
+                QudTweakerLog.WarnOnce(
+                    "compatibility-patch-inspection-" + name,
+                    "Could not inspect a critical Harmony patch: " + name + ".",
+                    exception);
+            }
+        }
+
+        private static bool ContainsPatch(IEnumerable<Patch> patches, Type patchContainer)
+        {
+            if (patches == null)
+            {
+                return false;
+            }
+
+            foreach (Patch patch in patches)
+            {
+                if (patch?.PatchMethod?.DeclaringType == patchContainer)
+                {
+                    return true;
+                }
+            }
+            return false;
         }
     }
 }

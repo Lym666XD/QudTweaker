@@ -89,6 +89,8 @@ DataManager.LocalPath("QudTweaker/GlobalConfig.json")
 
 黄色档默认关闭；红色档也默认关闭。关闭选项只恢复未来安装规则，已经装上的原版 `Mod*` 部件仍留在物品上。
 
+完整的本体 59 个 modification 清单、51 个可工匠安装项目的 XML `Tables`、`ModificationApplicable` 条件、跨装备范围和强制安装风险，见 [`Modification-Compatibility.zh-CN.md`](Modification-Compatibility.zh-CN.md)。
+
 ### 非标准义体位置
 
 `Allow nonstandard cybernetic implant locations` 默认关闭。开启后，Becoming Nook 会在义体原始 `Slots` 之外追加玩家身上仍可接受义体的内在身体部位：

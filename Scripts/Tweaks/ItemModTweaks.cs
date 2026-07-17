@@ -391,7 +391,7 @@ namespace QudTweaker
             string Name,
             GameObject Object,
             GameObject Actor,
-            string ModKey,
+            string Key,
             ref bool __result)
         {
             if (__result
@@ -406,7 +406,7 @@ namespace QudTweaker
                 Name,
                 Object,
                 Actor,
-                ModKey);
+                Key);
         }
     }
 
