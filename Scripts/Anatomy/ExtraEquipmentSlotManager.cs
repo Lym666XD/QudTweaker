@@ -16,6 +16,30 @@ namespace QudTweaker
         [ThreadStatic]
         private static bool _syncing;
 
+        // Vanilla Body.Rebuild saves the top-level Dynamic parts (every managed part),
+        // rebuilds the anatomy through Anatomy.ApplyTo -- which calls UpdateBodyParts on
+        // the half-built body -- and only then re-attaches the saved parts. Reconciling
+        // inside that window adds a second managed set, so defer until Rebuild returns.
+        [ThreadStatic]
+        private static int _rebuildDepth;
+
+        internal static void EnterRebuild()
+        {
+            _rebuildDepth++;
+        }
+
+        internal static void ExitRebuild(Body body)
+        {
+            if (_rebuildDepth > 0)
+            {
+                _rebuildDepth--;
+            }
+            if (_rebuildDepth == 0)
+            {
+                Sync(body);
+            }
+        }
+
         private static bool _lastEnabled;
         private static int _lastHands = -1;
         private static int _lastMissileWeapons = -1;
@@ -68,7 +92,7 @@ namespace QudTweaker
 
         public static void Sync(Body body, bool forceOriginalPlayer = false)
         {
-            if (_syncing || body == null)
+            if (_syncing || _rebuildDepth > 0 || body == null)
             {
                 return;
             }
@@ -419,6 +443,33 @@ namespace QudTweaker
         private static void Postfix(Body __instance)
         {
             ExtraEquipmentSlotManager.Sync(__instance);
+        }
+    }
+
+    [HarmonyPatch(typeof(Body), nameof(Body.Rebuild))]
+    internal static class ExtraEquipmentSlotBodyRebuildPatch
+    {
+        [HarmonyPrefix]
+        private static void Prefix()
+        {
+            ExtraEquipmentSlotManager.EnterRebuild();
+        }
+
+        [HarmonyFinalizer]
+        private static Exception Finalizer(Body __instance, Exception __exception)
+        {
+            try
+            {
+                ExtraEquipmentSlotManager.ExitRebuild(__instance);
+            }
+            catch (Exception exception)
+            {
+                QudTweakerLog.WarnOnce(
+                    "extra-slots-post-rebuild",
+                    "Could not synchronize extra equipment slots after a body rebuild.",
+                    exception);
+            }
+            return __exception;
         }
     }
 
