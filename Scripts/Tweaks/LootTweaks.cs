@@ -1,5 +1,4 @@
 using System;
-using System.Runtime.CompilerServices;
 using HarmonyLib;
 using XRL;
 using XRL.Rules;
@@ -12,12 +11,11 @@ namespace QudTweaker
     [HarmonyPatch(typeof(RandomLoot), nameof(RandomLoot.HandleEvent), new Type[] { typeof(BeforeDeathRemovalEvent) })]
     internal static class ExtraMonsterLootPatch
     {
-        private sealed class ProcessedMarker
-        {
-        }
-
-        private static readonly ConditionalWeakTable<GameObject, ProcessedMarker> Processed =
-            new ConditionalWeakTable<GameObject, ProcessedMarker>();
+        // Marks a creature whose extra loot was already rolled during this death. The game
+        // pools GameObject instances (GameObjectFactory.ObjectPool) and GameObject.Clear()
+        // wipes IntProperty when an instance is recycled, so the marker never leaks to the
+        // next creature built from the same instance, unlike a table keyed on the instance.
+        private const string ProcessedProperty = "QudTweaker_ExtraLootRolled";
 
         [HarmonyPostfix]
         private static void Postfix(RandomLoot __instance, BeforeDeathRemovalEvent E)
@@ -38,11 +36,11 @@ namespace QudTweaker
                     return;
                 }
 
-                if (Processed.TryGetValue(dying, out _))
+                if (dying.GetIntProperty(ProcessedProperty) > 0)
                 {
                     return;
                 }
-                Processed.Add(dying, new ProcessedMarker());
+                dying.SetIntProperty(ProcessedProperty, 1);
 
                 int baseTier = dying.HasIntProperty("RareLoot")
                     ? dying.GetIntProperty("RareLoot")
