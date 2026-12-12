@@ -1,4 +1,5 @@
 using System;
+using System.Reflection;
 using HarmonyLib;
 using Qud.UI;
 using XRL.UI.Framework;
@@ -76,12 +77,21 @@ namespace QudTweaker
         new Type[] { typeof(FrameworkDataElement) })]
     internal static class MutationRankDisplayPatch
     {
+        // compat-optional: absent from 2.0.213
+        private static readonly MethodInfo GetUIDisplayLevelMethod = AccessTools.Method(
+            typeof(BaseMutation),
+            "GetUIDisplayLevel",
+            new Type[0]);
+
         [HarmonyPostfix]
         private static void Postfix(CharacterStatusScreen __instance, FrameworkDataElement element)
         {
             try
             {
-                if (!QudTweakerFeatureGate.CanRun(QudTweakerOptions.MutationLevelEnabled)
+                // From 2.0.213 the game prints the real maximum itself and
+                // BaseMutation.GetUIDisplayLevel is gone; leave that screen alone.
+                if (GetUIDisplayLevelMethod == null
+                    || !QudTweakerFeatureGate.CanRun(QudTweakerOptions.MutationLevelEnabled)
                     || __instance == null
                     || !(element is CharacterMutationLineData line)
                     || line.mutation == null
@@ -91,7 +101,7 @@ namespace QudTweaker
                 }
 
                 __instance.mutationRankText?.SetText(
-                    "{{G|RANK " + line.mutation.GetUIDisplayLevel() + "/" + line.mutation.GetMaxLevel() + "}}");
+                    "{{G|RANK " + GetUIDisplayLevelMethod.Invoke(line.mutation, null) + "/" + line.mutation.GetMaxLevel() + "}}");
             }
             catch (Exception exception)
             {

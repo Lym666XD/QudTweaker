@@ -21,13 +21,48 @@ namespace QudTweaker
     /// original StatusScreen.BuyRandomMutation flow; the only new action is an
     /// unlimited, cost-free reroll before a mutation is selected.
     /// </summary>
-    [HarmonyPatch(
-        typeof(StatusScreen),
-        nameof(StatusScreen.BuyRandomMutation),
-        new Type[] { typeof(GameObject) })]
+    /// <remarks>
+    /// Only the 2.0.211 BuyRandomMutation(GameObject) flow is mirrored. The 2.0.213
+    /// (Diaspora) build replaced it with BuyRandomMutation(GameObject, bool) and new
+    /// mutation entries, so on that build this patch is skipped and the game's own
+    /// window is used.
+    /// </remarks>
+    [HarmonyPatch]
     internal static class MutationChoiceRerollPatch
     {
         private const string SeedChannel = "RandomMutationBuy";
+
+        // compat-optional: (GameObject) overload exists up to 2.0.211
+        private static readonly MethodInfo TargetBuyRandomMutation = AccessTools.Method(
+            typeof(StatusScreen),
+            "BuyRandomMutation",
+            new Type[] { typeof(GameObject) });
+
+        // compat-optional: MutationEntry.Mutation (the entry's display instance) is absent from 2.0.213.
+        private static readonly PropertyInfo EntryMutationProperty = AccessTools.Property(
+            typeof(MutationEntry),
+            "Mutation");
+
+        private static bool _reportedUnavailable;
+
+        private static bool Prepare()
+        {
+            if (TargetBuyRandomMutation != null && EntryMutationProperty != null)
+            {
+                return true;
+            }
+            if (!_reportedUnavailable)
+            {
+                _reportedUnavailable = true;
+                QudTweakerLog.Info("Mutation-choice reroll is unavailable on this game build; the game's own mutation window is used.");
+            }
+            return false;
+        }
+
+        private static MethodBase TargetMethod()
+        {
+            return TargetBuyRandomMutation;
+        }
 
         private static readonly MethodInfo GetMutatePoolMethod = AccessTools.Method(
             typeof(Mutations),
@@ -277,7 +312,7 @@ namespace QudTweaker
             List<BaseMutation> displayMutations = new List<BaseMutation>(selections.Count);
             for (int i = 0; i < selections.Count; i++)
             {
-                displayMutations.Add(selections[i].Mutation);
+                displayMutations.Add(EntryMutationProperty.GetValue(selections[i], null) as BaseMutation);
             }
 
             return new ChoiceSet

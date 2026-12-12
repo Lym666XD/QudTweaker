@@ -95,14 +95,7 @@ namespace QudTweaker
                 typeof(GlobalConfig),
                 nameof(GlobalConfig.GetBoolSetting),
                 new Type[] { typeof(string), typeof(bool) }));
-            Require(missing, "GetTinkeringBonusEvent.GetFor(disassembly overload)", AccessTools.Method(
-                typeof(GetTinkeringBonusEvent),
-                nameof(GetTinkeringBonusEvent.GetFor),
-                new Type[]
-                {
-                    typeof(GameObject), typeof(GameObject), typeof(string), typeof(int), typeof(int),
-                    typeof(bool).MakeByRefType(), typeof(bool), typeof(bool)
-                }));
+            Require(missing, "GetTinkeringBonusEvent.GetFor(disassembly overload)", DisassemblyBitChancePatch.Target);
             Require(missing, "AIHelpBroadcastEvent.Send", AccessTools.Method(
                 typeof(AIHelpBroadcastEvent),
                 nameof(AIHelpBroadcastEvent.Send),
@@ -208,48 +201,35 @@ namespace QudTweaker
                 typeof(StatusScreen),
                 nameof(StatusScreen.TreatAsMutant),
                 new Type[] { typeof(GameObject) }));
-            Require(missing, "StatusScreen.BuyRandomMutation", AccessTools.Method(
-                typeof(StatusScreen),
-                nameof(StatusScreen.BuyRandomMutation),
-                new Type[] { typeof(GameObject) }));
+            // compat-optional: (GameObject) up to 2.0.211, (GameObject, bool) from 2.0.213.
+            RequireAny(missing, "StatusScreen.BuyRandomMutation",
+                AccessTools.Method(typeof(StatusScreen), "BuyRandomMutation", new Type[] { typeof(GameObject) }),
+                AccessTools.Method(typeof(StatusScreen), "BuyRandomMutation", new Type[] { typeof(GameObject), typeof(bool) }));
             Require(missing, "PsychicHunterSystem.GetNumPsychicHunters", AccessTools.Method(
                 typeof(PsychicHunterSystem),
                 nameof(PsychicHunterSystem.GetNumPsychicHunters),
                 new Type[] { typeof(int) }));
-            Require(missing, "GetLevelUpPointsEvent.GetFor", AccessTools.Method(
-                typeof(GetLevelUpPointsEvent),
-                nameof(GetLevelUpPointsEvent.GetFor),
-                new Type[]
-                {
-                    typeof(GameObject), typeof(int),
-                    typeof(int).MakeByRefType(), typeof(int).MakeByRefType(), typeof(int).MakeByRefType(),
-                    typeof(int).MakeByRefType(), typeof(int).MakeByRefType(), typeof(int).MakeByRefType()
-                }));
+            // GetFor up to 2.0.211; Leveler.LevelUp + AddStatValue + ModSP from 2.0.213.
+            if (ProgressionApi.LegacyLevelUpPointsGetFor == null
+                && (!ProgressionApi.HasModernLevelUp || ProgressionApi.ModernModSP == null || ProgressionApi.ModernMutationPoints == null))
+            {
+                missing.Add("level-up points hook");
+            }
             Require(missing, "Body.UpdateBodyParts", AccessTools.Method(typeof(Body), nameof(Body.UpdateBodyParts), new Type[] { typeof(int) }));
             Require(missing, "Body.Rebuild", AccessTools.Method(typeof(Body), nameof(Body.Rebuild), new Type[] { typeof(string) }));
-            Require(missing, "GetLevelUpPointsEvent.GetFor", AccessTools.Method(
-                typeof(GetLevelUpPointsEvent),
-                nameof(GetLevelUpPointsEvent.GetFor),
-                new Type[]
-                {
-                    typeof(GameObject), typeof(int),
-                    typeof(int).MakeByRefType(), typeof(int).MakeByRefType(), typeof(int).MakeByRefType(),
-                    typeof(int).MakeByRefType(), typeof(int).MakeByRefType(), typeof(int).MakeByRefType()
-                }));
-            Require(missing, "GetLostChanceEvent.GetFor", AccessTools.Method(
-                typeof(GetLostChanceEvent),
-                nameof(GetLostChanceEvent.GetFor),
-                new Type[] { typeof(GameObject), typeof(string), typeof(int), typeof(int), typeof(bool) }));
+            RequireAny(missing, "GetLostChanceEvent.GetFor",
+                ProgressionApi.LegacyLostChanceGetFor,
+                ProgressionApi.ModernLostChanceGetFor);
             Require(missing, "GameObjectFactory.GetBlueprintsWithTag", AccessTools.Method(
                 typeof(GameObjectFactory),
                 nameof(GameObjectFactory.GetBlueprintsWithTag),
                 new Type[] { typeof(string), typeof(bool) }));
             Require(missing, "Body.RemovePart", AccessTools.Method(typeof(Body), nameof(Body.RemovePart), new Type[] { typeof(BodyPart), typeof(bool) }));
             Require(missing, "BodyPart.Unimplant", AccessTools.Method(typeof(BodyPart), nameof(BodyPart.Unimplant), new Type[] { typeof(bool) }));
-            Require(missing, "BodyPart.UnequipPartAndChildren", AccessTools.Method(
-                typeof(BodyPart),
-                nameof(BodyPart.UnequipPartAndChildren),
-                new Type[] { typeof(bool), typeof(IInventory), typeof(bool) }));
+            // compat-optional: (bool, IInventory, bool) up to 2.0.211; two more optional bools from 2.0.213.
+            RequireAny(missing, "BodyPart.UnequipPartAndChildren",
+                AccessTools.Method(typeof(BodyPart), nameof(BodyPart.UnequipPartAndChildren), new Type[] { typeof(bool), typeof(IInventory), typeof(bool) }),
+                AccessTools.Method(typeof(BodyPart), nameof(BodyPart.UnequipPartAndChildren), new Type[] { typeof(bool), typeof(IInventory), typeof(bool), typeof(bool), typeof(bool) }));
             Require(missing, "GameObject.ReceiveObject", AccessTools.Method(
                 typeof(GameObject),
                 nameof(GameObject.ReceiveObject),
@@ -423,9 +403,7 @@ namespace QudTweaker
             RequireField(missing, "ZoneManager.CachedZones", AccessTools.Field(
                 typeof(ZoneManager),
                 nameof(ZoneManager.CachedZones)));
-            RequireField(missing, "Graveyard.Objects", AccessTools.Field(
-                typeof(Graveyard),
-                nameof(Graveyard.Objects)));
+            RequireField(missing, "Graveyard.Objects", NpcRescueGraveyardAccess.ObjectsField);
             RequireField(missing, "GameObjectFactory.BlueprintList", AccessTools.Field(
                 typeof(GameObjectFactory),
                 nameof(GameObjectFactory.BlueprintList)));
@@ -506,6 +484,18 @@ namespace QudTweaker
             {
                 missing.Add(name);
             }
+        }
+
+        private static void RequireAny(List<string> missing, string name, params MethodBase[] candidates)
+        {
+            foreach (MethodBase candidate in candidates)
+            {
+                if (candidate != null)
+                {
+                    return;
+                }
+            }
+            missing.Add(name);
         }
 
         private static void RequireField(List<string> missing, string name, FieldInfo field)

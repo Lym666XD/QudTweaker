@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using XRL;
 using XRL.World;
 using XRL.World.Parts;
@@ -100,8 +101,9 @@ namespace QudTweaker
             bool removed;
             try
             {
-                removed = entry.Graveyard.Objects != null
-                    && entry.Graveyard.Objects.Remove(obj);
+                ICollection<GameObject> graveyardObjects = NpcRescueGraveyardAccess.Objects(entry.Graveyard);
+                removed = graveyardObjects != null
+                    && graveyardObjects.Remove(obj);
             }
             catch (Exception exception)
             {

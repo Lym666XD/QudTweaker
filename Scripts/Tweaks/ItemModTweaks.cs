@@ -101,7 +101,8 @@ namespace QudTweaker
                 return false;
             }
 
-            return CanBeModdedEvent.Check(actor, item, partName);
+            // bool up to 2.0.211; bool? from 2.0.213, where null means no handler objected.
+            return CanBeModdedEvent.Check(actor, item, partName) != false;
         }
 
         internal static ItemModificationRisk Classify(

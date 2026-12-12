@@ -65,25 +65,18 @@ namespace QudTweaker
         }
     }
 
+    // Up to 2.0.211: GetLevelUpPointsEvent.GetFor returns the level-up amounts.
     [HarmonyPatch]
     internal static class HybridTrueKinLevelMutationPointPatch
     {
+        private static bool Prepare()
+        {
+            return ProgressionApi.LegacyLevelUpPointsGetFor != null;
+        }
+
         private static MethodBase TargetMethod()
         {
-            return AccessTools.Method(
-                typeof(GetLevelUpPointsEvent),
-                nameof(GetLevelUpPointsEvent.GetFor),
-                new Type[]
-                {
-                    typeof(GameObject),
-                    typeof(int),
-                    typeof(int).MakeByRefType(),
-                    typeof(int).MakeByRefType(),
-                    typeof(int).MakeByRefType(),
-                    typeof(int).MakeByRefType(),
-                    typeof(int).MakeByRefType(),
-                    typeof(int).MakeByRefType()
-                });
+            return ProgressionApi.LegacyLevelUpPointsGetFor;
         }
 
         [HarmonyPostfix]
@@ -91,22 +84,69 @@ namespace QudTweaker
         {
             try
             {
-                if (Actor != null
-                    && Actor.IsOriginalPlayerBody()
-                    && Actor.IsTrueKin()
-                    && !Actor.IsMutant()
-                    && QudTweakerFeatureGate.CanRun(QudTweakerOptions.HybridEnabled))
+                if (HybridTrueKinLevelMutationPoint.Applies(Actor))
                 {
                     MutationPoints += 1;
                 }
             }
             catch (Exception exception)
             {
-                QudTweakerLog.WarnOnce(
-                    "hybrid-level-mp",
-                    "True Kin level-up mutation-point support failed open.",
-                    exception);
+                HybridTrueKinLevelMutationPoint.WarnFailedOpen(exception);
             }
+        }
+    }
+
+    // From 2.0.213 (Diaspora): Leveler.ModSP is the last step that fills the pooled
+    // GetLevelUpPointsEvent before parts see it, and LevelUp then applies every
+    // entry, so adding to its MutationPoints here grants the point.
+    [HarmonyPatch]
+    internal static class ModernHybridTrueKinLevelMutationPointPatch
+    {
+        private static bool Prepare()
+        {
+            return ProgressionApi.ModernModSP != null && ProgressionApi.ModernMutationPoints != null;
+        }
+
+        private static MethodBase TargetMethod()
+        {
+            return ProgressionApi.ModernModSP;
+        }
+
+        [HarmonyPostfix]
+        private static void Postfix(Leveler __instance, GetLevelUpPointsEvent E)
+        {
+            try
+            {
+                if (E != null && HybridTrueKinLevelMutationPoint.Applies(__instance?.ParentObject))
+                {
+                    int points = (int)ProgressionApi.ModernMutationPoints.GetValue(E, null);
+                    ProgressionApi.ModernMutationPoints.SetValue(E, points + 1, null);
+                }
+            }
+            catch (Exception exception)
+            {
+                HybridTrueKinLevelMutationPoint.WarnFailedOpen(exception);
+            }
+        }
+    }
+
+    internal static class HybridTrueKinLevelMutationPoint
+    {
+        internal static bool Applies(GameObject actor)
+        {
+            return actor != null
+                && actor.IsOriginalPlayerBody()
+                && actor.IsTrueKin()
+                && !actor.IsMutant()
+                && QudTweakerFeatureGate.CanRun(QudTweakerOptions.HybridEnabled);
+        }
+
+        internal static void WarnFailedOpen(Exception exception)
+        {
+            QudTweakerLog.WarnOnce(
+                "hybrid-level-mp",
+                "True Kin level-up mutation-point support failed open.",
+                exception);
         }
     }
 

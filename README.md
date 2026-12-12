@@ -5,6 +5,10 @@ QudTweaker is a modular collection of opt-in cheats and quality-of-life tweaks f
 > [!WARNING]
 > Some features have not been comprehensively tested across every item, body plan, quest state, game update, and mod combination. Back up your save before installing, updating, enabling experimental options, or removing QudTweaker. Test red-labelled item modifications, nonstandard cybernetics, body-part removal, Safe Respec, and NPC Rescue on a copy first.
 
+## Game builds
+
+QudTweaker compiles and loads on the Caves of Qud main branch (game build 2.0.211) and on the Diaspora expansion's `diaspora` Steam branch (game build 2.0.213, checked 2026-12-12). Where the two builds differ, the mod looks the game's methods up by name and uses whichever exists. On the `diaspora` branch the mutation-choice reroll and the recoiler-in-combat option stay off (the game's code they guard changed), and the modern character screen already shows each mutation's real maximum rank, so that display fix is not needed there.
+
 ## Design and safety model
 
 - Gameplay features are disabled by default and can be enabled independently in **Options > Mod: QudTweaker**.

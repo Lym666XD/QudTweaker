@@ -41,16 +41,45 @@ namespace QudTweaker
     [HarmonyPatch]
     internal static class DisassemblyBitChancePatch
     {
-        private static MethodBase TargetMethod()
-        {
-            return AccessTools.Method(
+        // Disassembly.Continue calls GetFor(Actor, Item, Type, BaseRating, Bonus, ref Interrupt,
+        // PsychometryApplied, Interruptable) up to 2.0.211, and the 7-parameter
+        // GetFor(Actor, Item, Type, BaseRating, Bonus, ref Interrupt, Interruptable) from
+        // 2.0.213 (Diaspora). Both return the bonus added to the base bit chance.
+        // compat-optional: up to 2.0.211
+        private static readonly MethodInfo LegacyTarget = AccessTools.Method(
+            typeof(GetTinkeringBonusEvent),
+            "GetFor",
+            new Type[]
+            {
+                typeof(GameObject), typeof(GameObject), typeof(string), typeof(int), typeof(int),
+                typeof(bool).MakeByRefType(), typeof(bool), typeof(bool)
+            });
+
+        // compat-optional: 2.0.213 and later
+        private static readonly MethodInfo ModernTarget = LegacyTarget == null
+            ? AccessTools.Method(
                 typeof(GetTinkeringBonusEvent),
-                nameof(GetTinkeringBonusEvent.GetFor),
+                "GetFor",
                 new Type[]
                 {
                     typeof(GameObject), typeof(GameObject), typeof(string), typeof(int), typeof(int),
-                    typeof(bool).MakeByRefType(), typeof(bool), typeof(bool)
-                });
+                    typeof(bool).MakeByRefType(), typeof(bool)
+                })
+            : null;
+
+        internal static MethodInfo Target
+        {
+            get { return LegacyTarget ?? ModernTarget; }
+        }
+
+        private static bool Prepare()
+        {
+            return Target != null;
+        }
+
+        private static MethodBase TargetMethod()
+        {
+            return Target;
         }
 
         [HarmonyPostfix]

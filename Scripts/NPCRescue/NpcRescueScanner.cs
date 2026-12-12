@@ -334,7 +334,8 @@ namespace QudTweaker
             string location,
             string query)
         {
-            if (graveyard == null || !seen.Add(graveyard) || graveyard.Objects == null)
+            ICollection<GameObject> graveyardObjects = NpcRescueGraveyardAccess.Objects(graveyard);
+            if (graveyard == null || !seen.Add(graveyard) || graveyardObjects == null)
             {
                 return;
             }
@@ -342,7 +343,8 @@ namespace QudTweaker
             GameObject[] objects;
             try
             {
-                objects = graveyard.Objects.ToArray();
+                objects = new GameObject[graveyardObjects.Count];
+                graveyardObjects.CopyTo(objects, 0);
             }
             catch
             {
