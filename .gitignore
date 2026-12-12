@@ -1,0 +1,8 @@
+.DS_Store
+*/.DS_Store
+
+# Local build/decompilation artifacts.
+bin/
+obj/
+*.dll
+*.pdb
