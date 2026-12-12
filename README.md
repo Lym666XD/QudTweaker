@@ -33,7 +33,7 @@ The following list deliberately matches `Options.xml` from top to bottom. Defaul
 
 3. **Enable experience tweaks** — Default: **No**. Enables the next two XP settings for eligible player kills.
 
-4. **Experience multiplier** — Default: **2**; values: `0.25, 0.5, 1, 1.5, 2, 3, 5, 10`. Multiplies the XP awarded through the normal player XP path; `1` preserves the original amount.
+4. **Experience multiplier** — Default: **2**; values: `0.25, 0.5, 1, 1.5, 2, 3, 5, 10`. Multiplies the XP the player character receives through the normal XP path; `1` preserves the original amount. Other creatures are unaffected, including companions and Esper hunters, whose XP is matched to the player's.
 
 5. **Minimum XP for an otherwise zero-XP kill** — Default: **1**; values: `0, 1`. `1` guarantees at least 1 XP when an otherwise eligible player kill becomes zero only because of the normal level-difference calculation. `0` preserves that original result.
 

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using HarmonyLib;
 using XRL.Core;
 using XRL.World;
@@ -6,6 +7,57 @@ using XRL.World.Parts;
 
 namespace QudTweaker
 {
+    /// <summary>
+    /// XRLCore.XPMul is a global engine knob: vanilla Experience.HandleEvent(AwardXPEvent)
+    /// applies it to every creature that receives XP, including Esper hunters that are
+    /// awarded the player's total XP to match them, and companions. The multiplier must
+    /// only change the player's own awards, so each AwardXPEvent handled by an Experience
+    /// part records whether its owner is the player, and the getter patch below scales
+    /// XPMul only while the innermost handler belongs to the player.
+    /// </summary>
+    [HarmonyPatch(typeof(Experience), nameof(Experience.HandleEvent), new Type[] { typeof(AwardXPEvent) })]
+    internal static class ExperienceMultiplierScopePatch
+    {
+        [ThreadStatic]
+        private static Stack<bool> _scopes;
+
+        internal static bool InPlayerScope
+        {
+            get { return _scopes != null && _scopes.Count > 0 && _scopes.Peek(); }
+        }
+
+        // Runs before MinimumKillExperiencePatch so its XPMul read sees the player's multiplier.
+        [HarmonyPrefix]
+        [HarmonyPriority(Priority.First)]
+        private static void Prefix(Experience __instance)
+        {
+            if (_scopes == null)
+            {
+                _scopes = new Stack<bool>();
+            }
+            bool isPlayer = false;
+            try
+            {
+                isPlayer = __instance != null && __instance.ParentObject != null && __instance.ParentObject.IsPlayer();
+            }
+            catch
+            {
+                isPlayer = false;
+            }
+            _scopes.Push(isPlayer);
+        }
+
+        [HarmonyFinalizer]
+        private static Exception Finalizer(Exception __exception)
+        {
+            if (_scopes != null && _scopes.Count > 0)
+            {
+                _scopes.Pop();
+            }
+            return __exception;
+        }
+    }
+
     [HarmonyPatch(typeof(XRLCore), nameof(XRLCore.XPMul), MethodType.Getter)]
     internal static class ExperienceMultiplierPatch
     {
@@ -14,7 +66,9 @@ namespace QudTweaker
         {
             try
             {
-                if (!QudTweakerOptions.MasterEnabled || !QudTweakerOptions.ExperienceEnabled)
+                if (!QudTweakerOptions.MasterEnabled
+                    || !QudTweakerOptions.ExperienceEnabled
+                    || !ExperienceMultiplierScopePatch.InPlayerScope)
                 {
                     return;
                 }
