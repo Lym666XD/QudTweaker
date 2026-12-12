@@ -28,6 +28,9 @@ namespace QudTweaker
         public static bool ExperienceEnabled => Yes("XPEnabled", false);
         public static double ExperienceMultiplier => Double("XPMultiplier", 2.0, 0.0, 100.0);
         public static bool MinimumKillXPEnabled => Yes("MinimumKillXP", true);
+        public static bool LevelUpPointsEnabled => Yes("LevelUpPointsEnabled", false);
+        public static double LevelUpPointsMultiplier => Double("LevelUpPointsMultiplier", 2.0, 1.0, 10.0);
+        public static bool NeverGetLostEnabled => Yes("NeverGetLost", false);
         public static bool CarryEnabled => Yes("CarryEnabled", false);
         public static double CarryMultiplier => Double("CarryMultiplier", 5.0, 1.0, 1000000.0);
         public static bool ItemModsEnabled => Yes("ItemModsEnabled", false);

@@ -48,6 +48,32 @@
     <helptext>Use 0 to retain the original level-difference result; use 1 to guarantee at least 1 XP for eligible player kills.</helptext>
   </option>
 
+  <option ID="QudTweaker_LevelUpPointsEnabled"
+          DisplayText="Enable level-up points multiplier"
+          Category="Mod: QudTweaker"
+          Type="Checkbox"
+          Default="No"
+          Requires="QudTweaker_Enabled==Yes">
+    <helptext>Multiplies the hit points, skill points, mutation points and attribute points the player character gains at each future level-up. Companions and points already gained are not changed.</helptext>
+  </option>
+
+  <option ID="QudTweaker_LevelUpPointsMultiplier"
+          DisplayText="Level-up points multiplier"
+          Category="Mod: QudTweaker"
+          Type="Combo"
+          Values="1.5,2,3,5"
+          Default="2"
+          Requires="QudTweaker_Enabled==Yes,QudTweaker_LevelUpPointsEnabled==Yes" />
+
+  <option ID="QudTweaker_NeverGetLost"
+          DisplayText="Never get lost on the world map"
+          Category="Mod: QudTweaker"
+          Type="Checkbox"
+          Default="No"
+          Requires="QudTweaker_Enabled==Yes">
+    <helptext>The player no longer gets lost while traveling on the world map. Special overland encounters are a separate system and still happen.</helptext>
+  </option>
+
   <option ID="QudTweaker_CarryEnabled"
           DisplayText="Enable carry-capacity multiplier"
           Category="Mod: QudTweaker"

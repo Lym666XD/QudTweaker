@@ -14,6 +14,9 @@ QudTweaker is a modular collection of opt-in cheats and quality-of-life tweaks. 
 [*][b]Enable experience tweaks[/b] — Enables the two XP controls below.
 [*][b]Experience multiplier[/b] — Choose 0.25x-10x; default 2x.
 [*][b]Minimum XP for an otherwise zero-XP kill[/b] — Optionally guarantee 1 XP for an eligible kill.
+[*][b]Enable level-up points multiplier[/b] — Enables the level-up control below.
+[*][b]Level-up points multiplier[/b] — Choose 1.5x-5x more HP, skill, mutation and attribute points per level; default 2x.
+[*][b]Never get lost on the world map[/b] — Overland travel no longer gets you lost.
 [*][b]Enable carry-capacity multiplier[/b] — Enables the carry control below.
 [*][b]Carry-capacity multiplier[/b] — Choose 1x-100x; default 5x.
 [*][b]Enable expanded item modifications[/b] — Enables count, cross-category, unsafe, and relic rules.
@@ -65,6 +68,7 @@ QudTweaker is a modular collection of opt-in cheats and quality-of-life tweaks. 
 [list]
 [*][b]qudtweaker:safe-respec[/b] — Preview, remove vanilla skills, and refund current catalog costs as SP.
 [*][b]qudtweaker:npc-rescue[/b] — Recover Vault NPCs, locate living NPCs, or use higher-risk reconstruction paths.
+[*][b]qudtweaker:adopt-pet[/b] — Pets of Harvest Dawn DLC only: adopt a starting pet in an existing save.
 [*][b]qudtweaker:grant-hybrid[/b] — One-time Hybrid resource baseline for an existing eligible character.
 [*][b]qudtweaker:reload / audit / uninstall[/b] — Reload JSON settings, run a read-only audit, or display an uninstall report.
 [/list]

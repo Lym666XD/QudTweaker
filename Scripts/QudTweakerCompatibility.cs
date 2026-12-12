@@ -226,6 +226,24 @@ namespace QudTweaker
                     typeof(int).MakeByRefType(), typeof(int).MakeByRefType(), typeof(int).MakeByRefType()
                 }));
             Require(missing, "Body.UpdateBodyParts", AccessTools.Method(typeof(Body), nameof(Body.UpdateBodyParts), new Type[] { typeof(int) }));
+            Require(missing, "Body.Rebuild", AccessTools.Method(typeof(Body), nameof(Body.Rebuild), new Type[] { typeof(string) }));
+            Require(missing, "GetLevelUpPointsEvent.GetFor", AccessTools.Method(
+                typeof(GetLevelUpPointsEvent),
+                nameof(GetLevelUpPointsEvent.GetFor),
+                new Type[]
+                {
+                    typeof(GameObject), typeof(int),
+                    typeof(int).MakeByRefType(), typeof(int).MakeByRefType(), typeof(int).MakeByRefType(),
+                    typeof(int).MakeByRefType(), typeof(int).MakeByRefType(), typeof(int).MakeByRefType()
+                }));
+            Require(missing, "GetLostChanceEvent.GetFor", AccessTools.Method(
+                typeof(GetLostChanceEvent),
+                nameof(GetLostChanceEvent.GetFor),
+                new Type[] { typeof(GameObject), typeof(string), typeof(int), typeof(int), typeof(bool) }));
+            Require(missing, "GameObjectFactory.GetBlueprintsWithTag", AccessTools.Method(
+                typeof(GameObjectFactory),
+                nameof(GameObjectFactory.GetBlueprintsWithTag),
+                new Type[] { typeof(string), typeof(bool) }));
             Require(missing, "Body.RemovePart", AccessTools.Method(typeof(Body), nameof(Body.RemovePart), new Type[] { typeof(BodyPart), typeof(bool) }));
             Require(missing, "BodyPart.Unimplant", AccessTools.Method(typeof(BodyPart), nameof(BodyPart.Unimplant), new Type[] { typeof(bool) }));
             Require(missing, "BodyPart.UnequipPartAndChildren", AccessTools.Method(
