@@ -46,6 +46,14 @@ namespace QudTweaker
         private static DateTime _lastWriteUtc = DateTime.MinValue;
         private static bool _loaded;
 
+        // Extra-loot chances are read on every player kill, and the garbage chances on every
+        // garbage roll while Options is unavailable. Checking the directory, existence and
+        // write time on each read is wasted I/O, so a loaded generation is trusted for a
+        // short interval; qudtweaker:reload still re-reads immediately.
+        private const int RecheckIntervalMs = 1000;
+        private static int _checkedAt;
+        private static bool _checked;
+
         public static string FilePath => QudTweakerPaths.ConfigFile;
 
         public static double JournalChance => Snapshot().JournalChance;
@@ -138,6 +146,11 @@ namespace QudTweaker
         {
             lock (Sync)
             {
+                if (_checked && _loaded && unchecked(Environment.TickCount - _checkedAt) < RecheckIntervalMs)
+                {
+                    return _current;
+                }
+
                 try
                 {
                     EnsureDefaultFile();
@@ -148,6 +161,8 @@ namespace QudTweaker
                     RememberRejectedFileLocked();
                     QudTweakerLog.WarnOnce("config-read", "Using safe QudTweaker probability defaults because the config could not be read.", exception);
                 }
+                _checkedAt = Environment.TickCount;
+                _checked = true;
                 return _current;
             }
         }
