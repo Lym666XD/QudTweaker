@@ -80,6 +80,12 @@ namespace QudTweaker
             }
 
             GameObject obj = entry.Object;
+            if (NpcRescueEligibility.ReactsToDestruction(obj))
+            {
+                return NpcRescueOperationResult.Failed(
+                    NpcRescueRuntime.DisplayName(obj)
+                    + " already reacted to being destroyed (for example a pet that respawns on its own); restoring it would duplicate it.");
+            }
             if (!TryRejectDuplicate(obj, out error))
             {
                 return NpcRescueOperationResult.Failed(error);

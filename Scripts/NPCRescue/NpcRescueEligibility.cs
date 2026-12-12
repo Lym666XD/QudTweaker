@@ -77,11 +77,56 @@ namespace QudTweaker
                 return IsRealNpc(obj)
                     && (obj.HasProperName
                         || IsPlayerLed(obj)
-                        || obj.HasPropertyOrTag("QuestGiver"));
+                        || obj.HasPropertyOrTag("QuestGiver"))
+                    && !ReactsToDestruction(obj);
             }
             catch
             {
                 return false;
+            }
+        }
+
+        /// <summary>
+        /// Graveyard objects have already run OnDestroyObjectEvent. A part or effect that
+        /// handles it has already cleaned up after the object or scheduled a replacement:
+        /// the DLC Either/Or pets queue a respawner, phylacteries release their wraith,
+        /// rep-granting followers drop their bonus, twinners, force fields and so on.
+        /// Restoring the original object would duplicate it or leave half-undone state.
+        /// Fails closed: an object that cannot be inspected counts as reacting.
+        /// </summary>
+        public static bool ReactsToDestruction(GameObject obj)
+        {
+            try
+            {
+                int id = OnDestroyObjectEvent.ID;
+                PartRack parts = obj.PartsList;
+                if (parts != null)
+                {
+                    for (int index = 0; index < parts.Count; index++)
+                    {
+                        IPart part = parts[index];
+                        if (part != null && part.WantEvent(id, 0))
+                        {
+                            return true;
+                        }
+                    }
+                }
+
+                if (obj.Effects != null)
+                {
+                    foreach (Effect effect in obj.Effects)
+                    {
+                        if (effect != null && effect.WantEvent(id, 0))
+                        {
+                            return true;
+                        }
+                    }
+                }
+                return false;
+            }
+            catch
+            {
+                return true;
             }
         }
 
